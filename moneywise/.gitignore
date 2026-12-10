@@ -1,8 +1,0 @@
-node_modules/
-dist/
-dist-server/
-data/
-.env
-.env.*
-*.local
-.DS_Store

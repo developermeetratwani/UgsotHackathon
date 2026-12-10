@@ -1,31 +1,27 @@
-# IAIB 2026 Hackathon — All Three Problem Statements
+# StudySprint — Smart Study Planner & Focus Shield (IAIB 2026)
 
-This workspace contains three complete, standalone, mobile-friendly web applications built for **IAIB 2026**. Each directory is an independent Vite + React + TypeScript project that stores all data locally in the browser (`localStorage`), requires **no login or backend server**, and passes all six mandatory features (**F1–F6**) plus optional bonus features.
+This repository contains **StudySprint** ([`./studysprint`](./studysprint)), a full-stack **Flutter Web & Android** study planner paired with a **Node.js + Express + MongoDB/JSON** backend and a **Manifest V3 Chrome Extension** (`studysprint/extension/`).
 
-## Projects
+## Highlights
 
-| Folder | Problem Statement | Core Focus | Default Sample Scenario |
-| :--- | :--- | :--- | :--- |
-| [`studysprint/`](./studysprint) | **StudySprint — Smart Study Planner** | Log study sessions, monitor confidence & neglected subjects, track weekly study hours | Riya (10 hrs/week goal) |
-| [`fitstreak/`](./fitstreak) | **FitStreak — Fitness and Activity Tracker** | Log physical activities, track active days & post-workout energy, hit weekly active minutes | Arjun (300 mins/week goal) |
-| [`moneywise/`](./moneywise) | **MoneyWise — Pocket Money and Savings Tracker** | Log income/expenses in ₹, analyze category spend, calculate daily savings to reach a dated target | Kabir (₹2,000 goal) |
+* **F1–F6 Core Planner**: Validated study session logging, newest-first persisted history, instant edit/undo delete, search/filter + CSV export, weekly hours goal dashboard, and date-based neglect/shortfall smart alerts.
+* **Student / Parent Auth (`Class` & `Board / Entrance Exam`)**: Optional Sign In / Sign Up (`/auth` & in-app screen) plus 1-click **Guest / Demo** access without a mandatory login wall.
+* **Regain-Style Focus Shield**: Pomodoro timer with tab-switch guard, blocked site/Shorts rules, Android `UsageStatsManager` MethodChannel bridge, and Manifest V3 browser blocker extension.
+* **AI Topic Quiz & Study Coach**: Syllabus-matched practice quizzes and rule-based study coach with optional **Groq** upgrade when `GROQ_API_KEY` is configured.
+* **Study Groups, Leaderboard & Parent Portal**: Shareable group codes, live ranking & chat, and Razorpay Test Mode focus pledge / parent pass.
 
-## Quick Start (Any Project)
+## Quick Start
 
 ```bash
-cd studysprint   # or fitstreak / moneywise
+cd studysprint
+flutter pub get
+flutter build web --release
+
+cd server
 npm install
-npm run dev      # Start local dev server
-npm test         # Run unit tests (Vitest)
-npm run build    # Build static dist/ for deployment
+npm start
 ```
 
-## Deploying as Separate Public Repos
+Open `http://localhost:4000` (and `/auth` for the standalone web auth form).
 
-Each folder is completely self-contained and configured with `base: './'` in `vite.config.ts` so the static `dist/` build works on root domains (Vercel, Netlify, Cloudflare Pages) as well as subpath hosting (GitHub Pages).
-
-1. Pick the project folder you want to submit (`studysprint`, `fitstreak`, or `moneywise`).
-2. Initialize a public GitHub repository inside that folder and push its contents.
-3. Deploy the folder with Vercel, Netlify, Cloudflare Pages, or GitHub Pages (`.github/workflows/deploy.yml` is included in each project).
-4. Open the live URL in a Private/Incognito window to confirm zero login prompts and persistence across browser refreshes.
-5. Keep the deployed site live until **27 December 2026** and record your 2–3 minute explanation video.
+For full architecture, PRD, and test commands, see [`studysprint/README.md`](./studysprint/README.md).
