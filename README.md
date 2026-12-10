@@ -7,6 +7,12 @@
   </p>
 
   <p>
+    <strong>Live Demo (Cloudflare Workers + Edge KV):</strong>
+    <a href="https://studysprint.developermeetratwani.workers.dev">https://studysprint.developermeetratwani.workers.dev</a>
+    &bull; <a href="https://studysprint.developermeetratwani.workers.dev/auth">Web Auth Portal (/auth)</a>
+  </p>
+
+  <p>
     <img src="https://img.shields.io/badge/Flutter-3.29%2B-02569B?logo=flutter&logoColor=white" alt="Flutter" />
     <img src="https://img.shields.io/badge/Dart-3.7%2B-0175C2?logo=dart&logoColor=white" alt="Dart" />
     <img src="https://img.shields.io/badge/Node.js-Express%205-339933?logo=nodedotjs&logoColor=white" alt="Node.js Express 5" />

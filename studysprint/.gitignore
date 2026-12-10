@@ -48,3 +48,5 @@ app.*.map.json
 server/.env
 server/node_modules/
 server/data/
+.wrangler/
+.cloudflare/

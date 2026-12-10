@@ -18,11 +18,8 @@ export function isValidCalendarDate(raw) {
 }
 
 export function localTodayIso() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  // Allow up to UTC+14:00 so hosted servers in UTC accept "today" in any client timezone.
+  return new Date(Date.now() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 export function validateSessionInput(body, todayIso = localTodayIso()) {
