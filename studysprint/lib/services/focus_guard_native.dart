@@ -1,0 +1,79 @@
+import 'package:flutter/services.dart';
+
+/// Native Android/Desktop FocusGuard implementation with MethodChannel bridge
+/// to Android UsageStatsManager / Overlay App Blocker.
+class FocusGuardPlatform {
+  FocusGuardPlatform._();
+
+  static const MethodChannel _channel = MethodChannel('studysprint/app_blocker');
+
+  static bool get isWebPlatform => false;
+
+  static void attachVisibilityListener(void Function() onLeaveApp) {
+    // Handled via WidgetsBindingObserver.didChangeAppLifecycleState in UI shell.
+  }
+
+  static void detachVisibilityListener() {}
+
+  static Future<void> enterFullscreen() async {}
+
+  static Future<void> exitFullscreen() async {}
+
+  static void playFocusChime({bool warning = false}) {
+    SystemSound.play(SystemSoundType.click);
+  }
+
+  static Future<bool> hasAndroidUsageAccess() async {
+    try {
+      final res = await _channel.invokeMethod<bool>('hasUsageAccess');
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> openAndroidUsageSettings() async {
+    try {
+      await _channel.invokeMethod<void>('openUsageAccessSettings');
+    } catch (_) {}
+  }
+
+  static Future<bool> syncNativeAppBlocker({
+    required bool active,
+    required List<String> blockedPackages,
+    required bool blockShorts,
+  }) async {
+    try {
+      final res = await _channel.invokeMethod<bool>('setFocusShield', <String, dynamic>{
+        'active': active,
+        'blockedPackages': blockedPackages,
+        'blockShorts': blockShorts,
+      });
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> downloadTextFile({
+    required String filename,
+    required String content,
+    required String mimeType,
+  }) async {
+    await Clipboard.setData(ClipboardData(text: content));
+    return false;
+  }
+
+  static Future<bool> promptPwaInstall() async => false;
+
+  static void openRazorpayCheckout({
+    required String keyId,
+    required String orderId,
+    required int amountPaise,
+    required String description,
+    required void Function(String paymentId, String signature) onSuccess,
+    required void Function(String error) onError,
+  }) {
+    onError('Use Sandbox Checkout on native/desktop build.');
+  }
+}

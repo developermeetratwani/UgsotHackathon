@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>StudySprint Focus Blocker</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fffbf7;
+      --surface: #ffffff;
+      --border: #fed7aa;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #b83a06;
+      --accent-ink: #ffffff;
+      --error: #b91c1c;
+      --ok: #15803d;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111827;
+        --surface: #1f2937;
+        --border: #9a3412;
+        --text: #f9fafb;
+        --muted: #cbd5e1;
+        --accent: #fb923c;
+        --accent-ink: #111827;
+        --error: #fca5a5;
+        --ok: #86efac;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      width: 300px;
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    input:user-invalid {
+      border-color: var(--error);
+    }
+    input:focus-visible, button:focus-visible {
+      outline: 3px solid var(--text);
+      outline-offset: 2px;
+    }
+    .error-msg {
+      display: none;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--error);
+      font-weight: 600;
+    }
+    input[aria-invalid="true"] + .error-msg {
+      display: block;
+    }
+    button {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status {
+      margin: 10px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .status[data-state="saved"] {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (forced-colors: active) {
+      input, button {
+        border: 2px solid CanvasText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>StudySprint Focus Blocker</h1>
+  <form id="shieldForm" novalidate>
+    <div class="field">
+      <label for="apiBase">Backend API URL</label>
+      <input id="apiBase" name="apiBase" type="url" required autocomplete="url" spellcheck="false" enterkeyhint="next" placeholder="http://localhost:4000" aria-describedby="apiBaseErr">
+      <div id="apiBaseErr" class="error-msg">&#9888; Enter a valid http:// or https:// URL.</div>
+    </div>
+    <div class="field">
+      <label for="wsId">Workspace ID (optional)</label>
+      <input id="wsId" name="wsId" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="From Coach or Overview tab">
+    </div>
+    <button type="submit">Connect Shield</button>
+    <p id="msg" class="status" role="status" aria-live="polite"></p>
+  </form>
+  <script src="popup.js"></script>
+</body>
+</html>

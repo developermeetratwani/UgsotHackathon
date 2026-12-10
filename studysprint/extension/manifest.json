@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "StudySprint Focus Blocker",
+  "version": "1.0.0",
+  "description": "Regain-style website and YouTube Shorts blocker synced with StudySprint Focus Lock.",
+  "permissions": ["tabs", "storage", "alarms"],
+  "host_permissions": ["http://localhost:4000/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "StudySprint Shield"
+  }
+}
