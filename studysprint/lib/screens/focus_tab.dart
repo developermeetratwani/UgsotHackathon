@@ -24,6 +24,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
   int _sprintConfidence = 4;
   bool _androidUsageAccess = false;
   bool _androidOverlayAccess = false;
+  bool _androidAccessibility = false;
   bool _pledgeBusy = false;
 
   @override
@@ -46,10 +47,12 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
   Future<void> _checkAndroidPermissions() async {
     final usageOk = await FocusGuardPlatform.hasAndroidUsageAccess();
     final overlayOk = await FocusGuardPlatform.hasAndroidOverlayPermission();
+    final accOk = await FocusGuardPlatform.hasAndroidAccessibilityPermission();
     if (mounted) {
       setState(() {
         _androidUsageAccess = usageOk;
         _androidOverlayAccess = overlayOk;
+        _androidAccessibility = accOk;
       });
     }
   }
@@ -423,10 +426,18 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                     const SizedBox(height: 6),
                     Text(
                       FocusGuardPlatform.isWebPlatform
-                          ? 'Web Mode enforces tab-switch Focus Lock + pairs with our optional Chrome Extension (/api/focus-status). Android APK enforces native UsageEvents + Overlay blocking.'
-                          : 'Android Shield: Usage Access ${_androidUsageAccess ? "Granted" : "Missing"} · Draw Overlay ${_androidOverlayAccess ? "Granted" : "Missing"}',
+                          ? 'Browsers cannot block separate phone apps like Instagram. Install the Android APK below for real native app + Shorts blocking, or connect our Chrome Extension on desktop.'
+                          : 'Android Shield: Accessibility ${_androidAccessibility ? "Granted" : "Missing"} · Usage ${_androidUsageAccess ? "Granted" : "Missing"} · Overlay ${_androidOverlayAccess ? "Granted" : "Missing"}',
                       style: const TextStyle(fontSize: 12, color: AppTheme.mutedInk),
                     ),
+                    if (FocusGuardPlatform.isWebPlatform) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: FocusGuardPlatform.downloadAndroidApk,
+                        icon: const Icon(Icons.android, color: AppTheme.success),
+                        label: const Text('Download Android APK (Blocks Instagram & Apps)'),
+                      ),
+                    ],
                     const SizedBox(height: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -462,7 +473,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                       ),
                     ),
                     if (!FocusGuardPlatform.isWebPlatform &&
-                        (!_androidUsageAccess || !_androidOverlayAccess)) ...[
+                        (!_androidAccessibility || !_androidUsageAccess || !_androidOverlayAccess)) ...[
                       const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.all(10),
@@ -475,7 +486,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Enable Both Permissions to Block Instagram on Android:',
+                              'Enable Permissions to Block Instagram & Shorts Instantly:',
                               style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 8),
@@ -483,17 +494,23 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                               spacing: 8,
                               runSpacing: 8,
                               children: [
+                                if (!_androidAccessibility)
+                                  FilledButton.icon(
+                                    onPressed: FocusGuardPlatform.openAndroidAccessibilitySettings,
+                                    icon: const Icon(Icons.accessibility_new, size: 17),
+                                    label: const Text('1. Enable Accessibility Shield'),
+                                  ),
                                 if (!_androidUsageAccess)
                                   OutlinedButton.icon(
                                     onPressed: FocusGuardPlatform.openAndroidUsageSettings,
                                     icon: const Icon(Icons.query_stats, size: 17),
-                                    label: const Text('1. Grant Usage Access'),
+                                    label: const Text('2. Grant Usage Access'),
                                   ),
                                 if (!_androidOverlayAccess)
                                   OutlinedButton.icon(
                                     onPressed: FocusGuardPlatform.openAndroidOverlaySettings,
                                     icon: const Icon(Icons.layers_outlined, size: 17),
-                                    label: const Text('2. Allow Display Over Apps'),
+                                    label: const Text('3. Display Over Apps'),
                                   ),
                                 TextButton.icon(
                                   onPressed: _checkAndroidPermissions,

@@ -50,3 +50,4 @@ server/node_modules/
 server/data/
 .wrangler/
 .cloudflare/
+web/downloads/

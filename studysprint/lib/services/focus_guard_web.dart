@@ -66,6 +66,19 @@ class FocusGuardPlatform {
 
   static Future<void> openAndroidOverlaySettings() async {}
 
+  static Future<bool> hasAndroidAccessibilityPermission() async => false;
+
+  static Future<void> openAndroidAccessibilitySettings() async {}
+
+  static void downloadAndroidApk() {
+    try {
+      final anchor = web.document.createElement('a') as web.HTMLAnchorElement;
+      anchor.href = '/downloads/studysprint.apk';
+      anchor.download = 'StudySprint.apk';
+      anchor.click();
+    } catch (_) {}
+  }
+
   static Future<bool> syncNativeAppBlocker({
     required bool active,
     required List<String> blockedPackages,

@@ -17,20 +17,28 @@ import 'plan_tab.dart';
 
 /// Responsive shell adapting between mobile bottom NavigationBar and desktop NavigationRail.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.state});
+  const HomeShell({
+    super.key,
+    required this.state,
+    this.initialTabIndex = 0,
+    this.onRequestAuth,
+  });
 
   final StudyState state;
+  final int initialTabIndex;
+  final VoidCallback? onRequestAuth;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
-  int _tabIndex = 0;
+  late int _tabIndex;
 
   @override
   void initState() {
     super.initState();
+    _tabIndex = widget.initialTabIndex;
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final page = Uri.base.queryParameters['page']?.toLowerCase();

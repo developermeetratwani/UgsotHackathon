@@ -53,6 +53,23 @@ class FocusGuardPlatform {
     } catch (_) {}
   }
 
+  static Future<bool> hasAndroidAccessibilityPermission() async {
+    try {
+      final res = await _channel.invokeMethod<bool>('hasAccessibilityPermission');
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> openAndroidAccessibilitySettings() async {
+    try {
+      await _channel.invokeMethod<void>('openAccessibilitySettings');
+    } catch (_) {}
+  }
+
+  static void downloadAndroidApk() {}
+
   static Future<bool> syncNativeAppBlocker({
     required bool active,
     required List<String> blockedPackages,

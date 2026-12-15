@@ -1,6 +1,7 @@
 package com.example.studysprint
 
 import android.app.AppOpsManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -13,8 +14,8 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Native Android MethodChannel bridge for Regain-style Focus Shield.
- * Delegates real-time UsageEvents monitoring + SYSTEM_ALERT_WINDOW overlay
- * blocking to FocusShieldService.
+ * Persists active shield rules for FocusAccessibilityService and starts
+ * FocusShieldService (UsageEvents + SYSTEM_ALERT_WINDOW overlay) together.
  */
 class MainActivity : FlutterActivity() {
     private val channelName = "studysprint/app_blocker"
@@ -59,6 +60,13 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(true)
                     }
+                    "hasAccessibilityPermission" -> result.success(isAccessibilityServiceEnabled())
+                    "openAccessibilitySettings" -> {
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        })
+                        result.success(true)
+                    }
                     "setFocusShield" -> {
                         val active = call.argument<Boolean>("active") ?: false
                         val rawList = call.argument<List<String>>("blockedPackages") ?: emptyList()
@@ -66,9 +74,20 @@ class MainActivity : FlutterActivity() {
                         val subject = call.argument<String>("subject") ?: "Focus Sprint"
 
                         val expanded = FocusShieldService.expandBlockedPackages(rawList, blockShorts)
-                        val serviceIntent = Intent(this, FocusShieldService::class.java)
 
-                        if (active && expanded.isNotEmpty() && hasUsageStatsPermission()) {
+                        // Always persist rules for FocusAccessibilityService regardless of UsageStats permission.
+                        getSharedPreferences(FocusShieldService.PREFS_NAME, Context.MODE_PRIVATE)
+                            .edit()
+                            .putBoolean(FocusShieldService.KEY_ACTIVE, active && expanded.isNotEmpty())
+                            .putStringSet(FocusShieldService.KEY_PACKAGES, expanded)
+                            .putBoolean(FocusShieldService.KEY_BLOCK_SHORTS, blockShorts)
+                            .apply()
+
+                        val serviceIntent = Intent(this, FocusShieldService::class.java)
+                        val canStartService = active && expanded.isNotEmpty() &&
+                            (hasUsageStatsPermission() || isAccessibilityServiceEnabled())
+
+                        if (canStartService) {
                             serviceIntent.action = FocusShieldService.ACTION_START
                             serviceIntent.putStringArrayListExtra(
                                 FocusShieldService.EXTRA_PACKAGES,
@@ -84,7 +103,7 @@ class MainActivity : FlutterActivity() {
                         } else {
                             serviceIntent.action = FocusShieldService.ACTION_STOP
                             stopService(serviceIntent)
-                            result.success(false)
+                            result.success(active && isAccessibilityServiceEnabled())
                         }
                     }
                     else -> result.notImplemented()
@@ -100,5 +119,17 @@ class MainActivity : FlutterActivity() {
             packageName,
         )
         return mode == AppOpsManager.MODE_ALLOWED
+    }
+
+    private fun isAccessibilityServiceEnabled(): Boolean {
+        val expected = ComponentName(this, FocusAccessibilityService::class.java)
+        val enabled = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+        ) ?: return false
+        return enabled.split(":").any { item ->
+            val parsed = ComponentName.unflattenFromString(item.trim())
+            parsed == expected
+        }
     }
 }

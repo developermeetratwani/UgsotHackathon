@@ -139,6 +139,12 @@ void main() {
       await tester.pumpWidget(StudySprintApp(state: state));
       await tester.pumpAndSettle();
 
+      // Website launches directly on Login / Sign-Up screen; 1-tap Guest Demo enters dashboard.
+      expect(find.text('Account · Sign In & Sign Up'), findsOneWidget);
+      await tester.ensureVisible(find.text('Continue as Guest / Demo (No Login Needed)'));
+      await tester.tap(find.text('Continue as Guest / Demo (No Login Needed)'));
+      await tester.pumpAndSettle();
+
       expect(find.text('StudySprint'), findsOneWidget);
       expect(find.text('Smart Alerts'), findsOneWidget);
 
@@ -187,6 +193,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Verify Login landing page meets WCAG guidelines at 2.0x scale, then enter Guest dashboard and verify too.
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+      await tester.ensureVisible(find.text('Continue as Guest / Demo (No Login Needed)'));
+      await tester.tap(find.text('Continue as Guest / Demo (No Login Needed)'));
+      await tester.pumpAndSettle();
+
       expect(tester.takeException(), isNull);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -194,7 +210,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('opens Login / Sign Up page and updates Class & Board locally',
+    testWidgets('opens Login / Sign Up page on launch and updates Class & Board locally',
         (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       tester.view.physicalSize = const Size(1000, 800);
@@ -208,10 +224,9 @@ void main() {
       await tester.pumpWidget(StudySprintApp(state: state));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Login / Sign Up'));
-      await tester.pumpAndSettle();
-
       expect(find.text('Account · Sign In & Sign Up'), findsOneWidget);
+      await tester.tap(find.text('Sign Up'));
+      await tester.pumpAndSettle();
       expect(find.text('Select Class / Grade'), findsOneWidget);
 
       await tester.enterText(find.byType(TextFormField).at(0), 'Meera Nair');
@@ -223,6 +238,7 @@ void main() {
 
       expect(state.data.profile.isLoggedIn, isTrue);
       expect(state.data.profile.name, equals('Meera Nair'));
+      expect(find.text('StudySprint'), findsOneWidget);
     });
   });
 }

@@ -32,6 +32,11 @@ import android.widget.TextView
  */
 class FocusShieldService : Service() {
     companion object {
+        const val PREFS_NAME = "studysprint_shield_prefs"
+        const val KEY_ACTIVE = "shield_active"
+        const val KEY_PACKAGES = "blocked_packages"
+        const val KEY_BLOCK_SHORTS = "block_shorts"
+
         const val ACTION_START = "com.example.studysprint.SHIELD_START"
         const val ACTION_STOP = "com.example.studysprint.SHIELD_STOP"
         const val EXTRA_PACKAGES = "blockedPackages"
@@ -169,7 +174,7 @@ class FocusShieldService : Service() {
         if (!hasUsageStatsPermission()) return null
         val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val end = System.currentTimeMillis()
-        val events = usm.queryEvents(end - 20_000L, end)
+        val events = usm.queryEvents(end - 60_000L, end)
         val event = UsageEvents.Event()
         var latestPkg: String? = null
         var latestTime = 0L

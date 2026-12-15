@@ -131,14 +131,16 @@ class _AuthScreenState extends State<AuthScreen> {
     }
 
     final signedRole = widget.state.data.profile.role;
-    if (widget.embedded) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Signed in as ${widget.state.data.profile.name} (${widget.state.data.profile.studentClass} · ${widget.state.data.profile.boardOrExam})',
+    if (widget.embedded || widget.onDone != null) {
+      if (widget.embedded) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Signed in as ${widget.state.data.profile.name} (${widget.state.data.profile.studentClass} · ${widget.state.data.profile.boardOrExam})',
+            ),
           ),
-        ),
-      );
+        );
+      }
       widget.onDone?.call(signedRole);
     } else {
       Navigator.of(context).pop(signedRole);
@@ -491,8 +493,8 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(height: 10),
                           OutlinedButton.icon(
                             onPressed: () {
-                              if (widget.embedded) {
-                                widget.onDone?.call(null);
+                              if (widget.onDone != null) {
+                                widget.onDone!.call(null);
                               } else {
                                 Navigator.of(context).pop();
                               }

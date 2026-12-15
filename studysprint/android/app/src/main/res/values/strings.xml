@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_desc">Detects when Instagram, YouTube Shorts, Snapchat, or Games open during an active StudySprint Focus Shield and redirects you back to study.</string>
+</resources>
