@@ -47,4 +47,12 @@ it("serves /api/health, auth signup/login, session validation, and /auth HTML", 
 	const authHtml = await exports.default.fetch("https://example.com/auth");
 	expect(authHtml.status).toBe(200);
 	expect(await authHtml.text()).toContain("Create Account");
+
+	const signupPage = await exports.default.fetch("https://example.com/signup");
+	expect(signupPage.status).toBe(200);
+	expect(await signupPage.text()).toContain("let mode = 'signup'");
+
+	const loginPage = await exports.default.fetch("https://example.com/login");
+	expect(loginPage.status).toBe(200);
+	expect(await loginPage.text()).toContain("let mode = 'login'");
 });

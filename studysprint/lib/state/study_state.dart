@@ -38,6 +38,7 @@ class StudyState extends ChangeNotifier {
   String _timerTopic = 'Focus Sprint';
   int _sprintDistractions = 0;
   bool _focusLockEnabled = true;
+  bool _alwaysShieldApps = false;
 
   // Coach / Share / Groups runtime state
   String? _aiCoachReply;
@@ -64,6 +65,7 @@ class StudyState extends ChangeNotifier {
   String get timerTopic => _timerTopic;
   int get sprintDistractions => _sprintDistractions;
   bool get focusLockEnabled => _focusLockEnabled;
+  bool get alwaysShieldApps => _alwaysShieldApps;
   int get sprintFocusIntegrity => (100 - (_sprintDistractions * 8)).clamp(20, 100);
 
   String? get aiCoachReply => _aiCoachReply;
@@ -105,7 +107,7 @@ class StudyState extends ChangeNotifier {
   Future<void> init() async {
     _workspaceId = await _storage.getOrCreateWorkspaceId();
     _apiBaseUrl = await _storage.getApiBaseUrl();
-    _data = await _storage.loadWorkspace();
+    _data = await _storage.loadWorkspace(todayIso: _todayOverride);
 
     // Auto-join study group if opened via invite link (?group=CODE)
     final groupFromUrl = kIsWeb ? Uri.base.queryParameters['group']?.trim() : null;
@@ -267,11 +269,44 @@ class StudyState extends ChangeNotifier {
   }
 
   // Regain-style App Blocker Rules
+  bool get _shieldShouldBeActive => (_timerRunning && _focusLockEnabled) || _alwaysShieldApps;
+
+  Future<void> _syncActiveShieldState() async {
+    final active = _shieldShouldBeActive;
+    final blockedIdentifiers = active
+        ? _data.blockedApps
+            .where((a) => a.blockedDuringFocus)
+            .map((a) => '${a.appName} · ${a.identifier}')
+            .toList()
+        : const <String>[];
+    unawaited(FocusGuardPlatform.syncNativeAppBlocker(
+      active: active,
+      blockedPackages: blockedIdentifiers,
+      blockShorts: active && _data.blockShortsAndReels,
+      subject: _timerRunning ? _timerSubject : 'Always-On Shield',
+    ));
+    unawaited(_api.pushFocusStatus(
+      baseUrl: effectiveApiUrl,
+      workspaceId: _workspaceId,
+      active: active,
+      subject: _timerRunning ? _timerSubject : 'Always-On Shield',
+      blockedDomains: blockedIdentifiers,
+      blockShorts: active && _data.blockShortsAndReels,
+    ));
+  }
+
+  Future<void> setAlwaysShieldApps(bool value) async {
+    _alwaysShieldApps = value;
+    notifyListeners();
+    await _syncActiveShieldState();
+  }
+
   Future<void> toggleAppBlock(String id) async {
     final next = _data.blockedApps
         .map((a) => a.id == id ? a.copyWith(blockedDuringFocus: !a.blockedDuringFocus) : a)
         .toList();
     await _commit(_data.copyWith(blockedApps: next));
+    await _syncActiveShieldState();
   }
 
   Future<void> updateAppLimit(String id, int limitMinutes) async {
@@ -291,21 +326,25 @@ class StudyState extends ChangeNotifier {
       dailyLimitMinutes: limit.clamp(5, 240),
     );
     await _commit(_data.copyWith(blockedApps: <BlockedAppRule>[..._data.blockedApps, item]));
+    await _syncActiveShieldState();
   }
 
   Future<void> removeBlockedApp(String id) async {
     await _commit(_data.copyWith(
       blockedApps: _data.blockedApps.where((b) => b.id != id).toList(),
     ));
+    await _syncActiveShieldState();
   }
 
   Future<void> setBlockShorts(bool value) async {
     await _commit(_data.copyWith(blockShortsAndReels: value));
+    await _syncActiveShieldState();
   }
 
   Future<void> setStrictFocusLock(bool value) async {
     _focusLockEnabled = value;
     await _commit(_data.copyWith(strictFocusLock: value));
+    await _syncActiveShieldState();
   }
 
   Future<void> simulateBlockedAttempt(String appId) async {
@@ -350,24 +389,8 @@ class StudyState extends ChangeNotifier {
       if (requestFullscreen) {
         unawaited(FocusGuardPlatform.enterFullscreen());
       }
-      final blockedIdentifiers = _data.blockedApps
-          .where((a) => a.blockedDuringFocus)
-          .map((a) => a.identifier)
-          .toList();
-      unawaited(FocusGuardPlatform.syncNativeAppBlocker(
-        active: true,
-        blockedPackages: blockedIdentifiers,
-        blockShorts: _data.blockShortsAndReels,
-      ));
-      unawaited(_api.pushFocusStatus(
-        baseUrl: effectiveApiUrl,
-        workspaceId: _workspaceId,
-        active: true,
-        subject: _timerSubject,
-        blockedDomains: blockedIdentifiers,
-        blockShorts: _data.blockShortsAndReels,
-      ));
     }
+    unawaited(_syncActiveShieldState());
 
     _ticker?.cancel();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -411,19 +434,7 @@ class StudyState extends ChangeNotifier {
   }
 
   Future<void> _pushShieldOff() async {
-    await FocusGuardPlatform.syncNativeAppBlocker(
-      active: false,
-      blockedPackages: const <String>[],
-      blockShorts: false,
-    );
-    await _api.pushFocusStatus(
-      baseUrl: effectiveApiUrl,
-      workspaceId: _workspaceId,
-      active: false,
-      subject: '',
-      blockedDomains: const <String>[],
-      blockShorts: false,
-    );
+    await _syncActiveShieldState();
   }
 
   void recordDistractionSwitch() {

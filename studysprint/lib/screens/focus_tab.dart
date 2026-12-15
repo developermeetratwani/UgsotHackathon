@@ -17,27 +17,46 @@ class FocusTab extends StatefulWidget {
   State<FocusTab> createState() => _FocusTabState();
 }
 
-class _FocusTabState extends State<FocusTab> {
+class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
   final TextEditingController _mindDumpCtrl = TextEditingController();
   final TextEditingController _customAppCtrl = TextEditingController();
   final TextEditingController _customIdCtrl = TextEditingController();
   int _sprintConfidence = 4;
   bool _androidUsageAccess = false;
+  bool _androidOverlayAccess = false;
   bool _pledgeBusy = false;
 
   @override
   void initState() {
     super.initState();
-    _checkAndroidUsage();
+    WidgetsBinding.instance.addObserver(this);
+    _checkAndroidPermissions();
   }
 
-  Future<void> _checkAndroidUsage() async {
-    final ok = await FocusGuardPlatform.hasAndroidUsageAccess();
-    if (mounted) setState(() => _androidUsageAccess = ok);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkAndroidPermissions();
+      if (widget.state.timerRunning || widget.state.alwaysShieldApps) {
+        widget.state.setAlwaysShieldApps(widget.state.alwaysShieldApps);
+      }
+    }
+  }
+
+  Future<void> _checkAndroidPermissions() async {
+    final usageOk = await FocusGuardPlatform.hasAndroidUsageAccess();
+    final overlayOk = await FocusGuardPlatform.hasAndroidOverlayPermission();
+    if (mounted) {
+      setState(() {
+        _androidUsageAccess = usageOk;
+        _androidOverlayAccess = overlayOk;
+      });
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _mindDumpCtrl.dispose();
     _customAppCtrl.dispose();
     _customIdCtrl.dispose();
@@ -404,8 +423,8 @@ class _FocusTabState extends State<FocusTab> {
                     const SizedBox(height: 6),
                     Text(
                       FocusGuardPlatform.isWebPlatform
-                          ? 'Web Mode enforces tab-switch Focus Lock + pairs with our optional Chrome Extension (/api/focus-status). Android APK enforces native UsageStats blocking.'
-                          : 'Android Usage Access: ${_androidUsageAccess ? "Granted" : "Needs permission"}',
+                          ? 'Web Mode enforces tab-switch Focus Lock + pairs with our optional Chrome Extension (/api/focus-status). Android APK enforces native UsageEvents + Overlay blocking.'
+                          : 'Android Shield: Usage Access ${_androidUsageAccess ? "Granted" : "Missing"} · Draw Overlay ${_androidOverlayAccess ? "Granted" : "Missing"}',
                       style: const TextStyle(fontSize: 12, color: AppTheme.mutedInk),
                     ),
                     const SizedBox(height: 8),
@@ -442,14 +461,62 @@ class _FocusTabState extends State<FocusTab> {
                         ],
                       ),
                     ),
-                    if (!FocusGuardPlatform.isWebPlatform && !_androidUsageAccess) ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed: FocusGuardPlatform.openAndroidUsageSettings,
-                        icon: const Icon(Icons.settings),
-                        label: const Text('Grant Android Usage Access'),
+                    if (!FocusGuardPlatform.isWebPlatform &&
+                        (!_androidUsageAccess || !_androidOverlayAccess)) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF2F2),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppTheme.warmBorder),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Enable Both Permissions to Block Instagram on Android:',
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                if (!_androidUsageAccess)
+                                  OutlinedButton.icon(
+                                    onPressed: FocusGuardPlatform.openAndroidUsageSettings,
+                                    icon: const Icon(Icons.query_stats, size: 17),
+                                    label: const Text('1. Grant Usage Access'),
+                                  ),
+                                if (!_androidOverlayAccess)
+                                  OutlinedButton.icon(
+                                    onPressed: FocusGuardPlatform.openAndroidOverlaySettings,
+                                    icon: const Icon(Icons.layers_outlined, size: 17),
+                                    label: const Text('2. Allow Display Over Apps'),
+                                  ),
+                                TextButton.icon(
+                                  onPressed: _checkAndroidPermissions,
+                                  icon: const Icon(Icons.refresh, size: 17),
+                                  label: const Text('Recheck'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Always-On App Blocker (Block even when timer paused)',
+                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      subtitle: const Text(
+                        'Locks toggled apps like Instagram immediately — no need to wait for timer.',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      value: s.alwaysShieldApps,
+                      onChanged: (v) => s.setAlwaysShieldApps(v),
+                    ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Block Reels & YouTube Shorts',

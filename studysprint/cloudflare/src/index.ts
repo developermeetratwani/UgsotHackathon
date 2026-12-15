@@ -256,7 +256,7 @@ async function kvPutJson(key: string, value: unknown): Promise<void> {
 	await env.STUDY_KV.put(key, JSON.stringify(value));
 }
 
-function renderAuthHtml(): string {
+function renderAuthHtml(initialMode: "login" | "signup" = "login"): string {
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -477,7 +477,7 @@ function renderAuthHtml(): string {
     <a class="guest-link" href="/">Continue as Guest / Demo (No Login Needed)</a>
   </main>
   <script>
-    let mode = 'login';
+    let mode = '${initialMode}';
     const tabLogin = document.getElementById('tabLogin');
     const tabSignup = document.getElementById('tabSignup');
     const signupOnly = document.getElementById('signupOnly');
@@ -549,8 +549,10 @@ function renderAuthHtml(): string {
       statusBox.dataset.type = 'ok';
       statusBox.textContent = 'Success! Welcome ' + json.user.name + ' (' + json.user.studentClass + ' · ' + json.user.boardOrExam + '). Redirecting...';
       localStorage.setItem('studysprint_user_v1', JSON.stringify(json.user));
+      localStorage.setItem('flutter.studysprint_ws_id_v1', JSON.stringify(json.user.workspaceId));
       setTimeout(() => { window.location.href = '/'; }, 700);
     });
+    setMode(mode);
   </script>
 </body>
 </html>`;
@@ -635,8 +637,8 @@ export default {
 				});
 			}
 
-			if (method === "GET" && path === "/auth") {
-				return htmlResponse(renderAuthHtml());
+			if (method === "GET" && (path === "/auth" || path === "/login" || path === "/signup")) {
+				return htmlResponse(renderAuthHtml(path === "/signup" ? "signup" : "login"));
 			}
 
 			if (method === "POST" && path === "/api/auth/signup") {

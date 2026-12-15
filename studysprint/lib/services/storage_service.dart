@@ -43,13 +43,13 @@ class StorageService {
     await prefs.setString(_apiUrlKey, url.trim());
   }
 
-  Future<WorkspaceData> loadWorkspace() async {
+  Future<WorkspaceData> loadWorkspace({String? todayIso}) async {
     final prefs = await SharedPreferences.getInstance();
     final initialized = prefs.getBool(_initKey) ?? false;
     final raw = prefs.getString(_dataKey);
 
     if (!initialized || raw == null) {
-      final sample = SampleData.createRiyaSample();
+      final sample = SampleData.createRiyaSample(todayIso: todayIso);
       await saveWorkspace(sample);
       return sample;
     }
@@ -61,7 +61,7 @@ class StorageService {
       }
     } catch (_) {}
 
-    final fallback = SampleData.createRiyaSample();
+    final fallback = SampleData.createRiyaSample(todayIso: todayIso);
     await saveWorkspace(fallback);
     return fallback;
   }

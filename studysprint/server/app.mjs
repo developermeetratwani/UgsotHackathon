@@ -212,7 +212,7 @@ export function createApp({ store, webDistDir, env = process.env }) {
     });
   });
 
-  app.get('/auth', (_req, res) => {
+  function sendAuthHtml(res, initialMode = 'login') {
     res.type('html').send(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -502,7 +502,7 @@ export function createApp({ store, webDistDir, env = process.env }) {
   </main>
 
   <script>
-    let mode = 'login';
+    let mode = '${initialMode === 'signup' ? 'signup' : 'login'}';
     const tabLogin = document.getElementById('tabLogin');
     const tabSignup = document.getElementById('tabSignup');
     const signupOnly = document.getElementById('signupOnly');
@@ -599,12 +599,18 @@ export function createApp({ store, webDistDir, env = process.env }) {
       statusBox.dataset.type = 'ok';
       statusBox.textContent = 'Success! Welcome ' + json.user.name + ' (' + json.user.studentClass + ' · ' + json.user.boardOrExam + '). Redirecting...';
       localStorage.setItem('studysprint_user_v1', JSON.stringify(json.user));
+      localStorage.setItem('flutter.studysprint_ws_id_v1', JSON.stringify(json.user.workspaceId));
       setTimeout(() => { window.location.href = '/'; }, 700);
     });
+    setMode(mode);
   </script>
 </body>
 </html>`);
-  });
+  }
+
+  app.get('/auth', (_req, res) => sendAuthHtml(res, 'login'));
+  app.get('/login', (_req, res) => sendAuthHtml(res, 'login'));
+  app.get('/signup', (_req, res) => sendAuthHtml(res, 'signup'));
 
   app.get('/api/workspace', async (req, res) => {
     const ws = requireWorkspaceId(req, res);

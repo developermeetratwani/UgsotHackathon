@@ -38,16 +38,33 @@ class FocusGuardPlatform {
     } catch (_) {}
   }
 
+  static Future<bool> hasAndroidOverlayPermission() async {
+    try {
+      final res = await _channel.invokeMethod<bool>('hasOverlayPermission');
+      return res ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> openAndroidOverlaySettings() async {
+    try {
+      await _channel.invokeMethod<void>('openOverlaySettings');
+    } catch (_) {}
+  }
+
   static Future<bool> syncNativeAppBlocker({
     required bool active,
     required List<String> blockedPackages,
     required bool blockShorts,
+    String subject = 'Focus Sprint',
   }) async {
     try {
       final res = await _channel.invokeMethod<bool>('setFocusShield', <String, dynamic>{
         'active': active,
         'blockedPackages': blockedPackages,
         'blockShorts': blockShorts,
+        'subject': subject,
       });
       return res ?? false;
     } catch (_) {

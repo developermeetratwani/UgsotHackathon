@@ -62,10 +62,15 @@ class FocusGuardPlatform {
 
   static Future<void> openAndroidUsageSettings() async {}
 
+  static Future<bool> hasAndroidOverlayPermission() async => false;
+
+  static Future<void> openAndroidOverlaySettings() async {}
+
   static Future<bool> syncNativeAppBlocker({
     required bool active,
     required List<String> blockedPackages,
     required bool blockShorts,
+    String subject = 'Focus Sprint',
   }) async =>
       false;
 

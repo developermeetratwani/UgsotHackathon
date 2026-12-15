@@ -32,6 +32,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final page = Uri.base.queryParameters['page']?.toLowerCase();
+      if (!mounted) return;
+      if (page == 'login' || page == 'signin') {
+        _openAuthScreen(signUp: false);
+      } else if (page == 'signup' || page == 'register') {
+        _openAuthScreen(signUp: true);
+      }
+    });
   }
 
   @override
@@ -169,6 +178,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onOpenProfile: _openProfileSheet,
             onTakeQuiz: _openTopicQuiz,
             onOpenAuth: () => _openAuthScreen(signUp: true),
+            onOpenAuthMode: (signUp) => _openAuthScreen(signUp: signUp),
           ),
           FocusTab(state: s),
           HistoryTab(
@@ -187,6 +197,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             onStartRecommendedSprint: (sub, mins) => _jumpToFocus(sub, minutes: mins),
           ),
           ParentTab(state: s),
+          AuthScreen(
+            state: s,
+            initialSignUp: true,
+            embedded: true,
+            onDone: (role) => setState(() => _tabIndex = role == 'Parent' ? 6 : 0),
+          ),
         ];
 
         const destinations = <({IconData icon, IconData active, String label})>[
@@ -197,6 +213,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           (icon: Icons.groups_outlined, active: Icons.groups, label: 'Groups'),
           (icon: Icons.auto_awesome_outlined, active: Icons.auto_awesome, label: 'Coach'),
           (icon: Icons.family_restroom_outlined, active: Icons.family_restroom, label: 'Parent'),
+          (icon: Icons.person_outline, active: Icons.person, label: 'Account'),
         ];
 
         return LayoutBuilder(
@@ -255,20 +272,50 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         onPressed: _openProfileSheet,
                       ),
                     ),
-                  IconButton(
-                    tooltip: s.data.profile.isLoggedIn
-                        ? 'Account: ${s.data.profile.name}'
-                        : 'Sign In or Sign Up',
-                    onPressed: () => _openAuthScreen(),
-                    icon: Icon(
-                      s.data.profile.isLoggedIn
-                          ? Icons.verified_user_outlined
-                          : Icons.login,
-                      color: s.data.profile.isLoggedIn
-                          ? AppTheme.success
-                          : AppTheme.deepOrange,
+                  if (!isCompact)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: OutlinedButton.icon(
+                        onPressed: () => _openAuthScreen(signUp: !s.data.profile.isLoggedIn),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 40),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          foregroundColor: s.data.profile.isLoggedIn
+                              ? AppTheme.success
+                              : AppTheme.deepOrange,
+                          side: BorderSide(
+                            color: s.data.profile.isLoggedIn
+                                ? AppTheme.success
+                                : AppTheme.warmBorder,
+                          ),
+                        ),
+                        icon: Icon(
+                          s.data.profile.isLoggedIn
+                              ? Icons.verified_user_outlined
+                              : Icons.login,
+                          size: 17,
+                        ),
+                        label: Text(
+                          s.data.profile.isLoggedIn ? s.data.profile.name : 'Sign In / Up',
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    )
+                  else
+                    IconButton(
+                      tooltip: s.data.profile.isLoggedIn
+                          ? 'Account: ${s.data.profile.name}'
+                          : 'Sign In or Sign Up',
+                      onPressed: () => _openAuthScreen(signUp: !s.data.profile.isLoggedIn),
+                      icon: Icon(
+                        s.data.profile.isLoggedIn
+                            ? Icons.verified_user_outlined
+                            : Icons.login,
+                        color: s.data.profile.isLoggedIn
+                            ? AppTheme.success
+                            : AppTheme.deepOrange,
+                      ),
                     ),
-                  ),
                   if (!isDesktop) ...[
                     IconButton(
                       tooltip: 'AI Study Coach',

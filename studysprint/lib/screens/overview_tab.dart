@@ -16,6 +16,7 @@ class OverviewTab extends StatelessWidget {
     required this.onOpenProfile,
     required this.onTakeQuiz,
     this.onOpenAuth,
+    this.onOpenAuthMode,
   });
 
   final StudyState state;
@@ -24,6 +25,7 @@ class OverviewTab extends StatelessWidget {
   final VoidCallback onOpenProfile;
   final void Function(String subject, String topic) onTakeQuiz;
   final VoidCallback? onOpenAuth;
+  final void Function(bool signUp)? onOpenAuthMode;
 
   Future<void> _showEditGoalDialog(BuildContext context) async {
     final ctrl = TextEditingController(
@@ -108,6 +110,71 @@ class OverviewTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (!state.data.profile.isLoggedIn && (onOpenAuth != null || onOpenAuthMode != null)) ...[
+                Card(
+                  margin: EdgeInsets.zero,
+                  color: AppTheme.softPeach,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: AppTheme.warmBorder),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Wrap(
+                      spacing: 12,
+                      runSpacing: 10,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: (constraints.maxWidth - 64).clamp(200.0, 520.0),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.person_pin_outlined, color: AppTheme.deepOrange),
+                              SizedBox(width: 8),
+                              Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Guest Demo Mode · Zero Login Wall',
+                                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                                    ),
+                                    Text(
+                                      'Sign In or Sign Up to save your Class, Board/Exam & cloud progress.',
+                                      style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            OutlinedButton(
+                              onPressed: () =>
+                                  onOpenAuthMode != null ? onOpenAuthMode!(false) : onOpenAuth?.call(),
+                              child: const Text('Sign In'),
+                            ),
+                            FilledButton(
+                              onPressed: () =>
+                                  onOpenAuthMode != null ? onOpenAuthMode!(true) : onOpenAuth?.call(),
+                              child: const Text('Sign Up'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               // Action Hero Header
               Container(
                 width: double.infinity,
