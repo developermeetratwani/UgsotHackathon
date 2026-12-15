@@ -14,8 +14,8 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * Native Android MethodChannel bridge for Regain-style Focus Shield.
- * Persists active shield rules for FocusAccessibilityService and starts
- * FocusShieldService (UsageEvents + SYSTEM_ALERT_WINDOW overlay) together.
+ * Persists comma-separated package rules cleanly for FocusAccessibilityService
+ * and optionally starts FocusShieldService as a backup foreground monitor.
  */
 class MainActivity : FlutterActivity() {
     private val channelName = "studysprint/app_blocker"
@@ -67,6 +67,17 @@ class MainActivity : FlutterActivity() {
                         })
                         result.success(true)
                     }
+                    "openAppSettings" -> {
+                        startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:$packageName"),
+                            ).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            },
+                        )
+                        result.success(true)
+                    }
                     "setFocusShield" -> {
                         val active = call.argument<Boolean>("active") ?: false
                         val rawList = call.argument<List<String>>("blockedPackages") ?: emptyList()
@@ -74,37 +85,41 @@ class MainActivity : FlutterActivity() {
                         val subject = call.argument<String>("subject") ?: "Focus Sprint"
 
                         val expanded = FocusShieldService.expandBlockedPackages(rawList, blockShorts)
-
-                        // Always persist rules for FocusAccessibilityService regardless of UsageStats permission.
-                        getSharedPreferences(FocusShieldService.PREFS_NAME, Context.MODE_PRIVATE)
-                            .edit()
-                            .putBoolean(FocusShieldService.KEY_ACTIVE, active && expanded.isNotEmpty())
-                            .putStringSet(FocusShieldService.KEY_PACKAGES, expanded)
-                            .putBoolean(FocusShieldService.KEY_BLOCK_SHORTS, blockShorts)
-                            .apply()
+                        FocusShieldService.saveShieldRules(
+                            context = this,
+                            active = active,
+                            packages = expanded,
+                            blockShorts = blockShorts,
+                            subject = subject,
+                        )
 
                         val serviceIntent = Intent(this, FocusShieldService::class.java)
-                        val canStartService = active && expanded.isNotEmpty() &&
-                            (hasUsageStatsPermission() || isAccessibilityServiceEnabled())
+                        val usageGranted = hasUsageStatsPermission()
+                        val accGranted = isAccessibilityServiceEnabled()
 
-                        if (canStartService) {
+                        if (active && expanded.isNotEmpty() && usageGranted) {
                             serviceIntent.action = FocusShieldService.ACTION_START
                             serviceIntent.putStringArrayListExtra(
                                 FocusShieldService.EXTRA_PACKAGES,
                                 ArrayList(expanded),
                             )
                             serviceIntent.putExtra(FocusShieldService.EXTRA_SUBJECT, subject)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                startForegroundService(serviceIntent)
-                            } else {
-                                startService(serviceIntent)
+                            try {
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                    startForegroundService(serviceIntent)
+                                } else {
+                                    startService(serviceIntent)
+                                }
+                            } catch (_: Throwable) {
                             }
-                            result.success(true)
                         } else {
                             serviceIntent.action = FocusShieldService.ACTION_STOP
-                            stopService(serviceIntent)
-                            result.success(active && isAccessibilityServiceEnabled())
+                            try {
+                                stopService(serviceIntent)
+                            } catch (_: Throwable) {
+                            }
                         }
+                        result.success(active && expanded.isNotEmpty() && (accGranted || usageGranted))
                     }
                     else -> result.notImplemented()
                 }

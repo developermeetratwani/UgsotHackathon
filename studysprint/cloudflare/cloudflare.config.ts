@@ -9,7 +9,7 @@ export default defineConfig({
 		entrypoint,
 		assets: {
 			notFoundHandling: "single-page-application",
-			runWorkerFirst: ["/api/*", "/auth", "/login", "/signup", "/share/*"],
+			runWorkerFirst: ["/api/*", "/auth", "/login", "/signup", "/download", "/apk", "/share/*"],
 		},
 		observability: {
 			enabled: true,

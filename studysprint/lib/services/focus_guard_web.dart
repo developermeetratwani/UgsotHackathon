@@ -70,6 +70,8 @@ class FocusGuardPlatform {
 
   static Future<void> openAndroidAccessibilitySettings() async {}
 
+  static Future<void> openAndroidAppSettings() async {}
+
   static void downloadAndroidApk() {
     try {
       final anchor = web.document.createElement('a') as web.HTMLAnchorElement;

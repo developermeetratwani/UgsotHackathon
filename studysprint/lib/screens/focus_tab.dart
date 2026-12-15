@@ -38,9 +38,6 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _checkAndroidPermissions();
-      if (widget.state.timerRunning || widget.state.alwaysShieldApps) {
-        widget.state.setAlwaysShieldApps(widget.state.alwaysShieldApps);
-      }
     }
   }
 
@@ -48,12 +45,25 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
     final usageOk = await FocusGuardPlatform.hasAndroidUsageAccess();
     final overlayOk = await FocusGuardPlatform.hasAndroidOverlayPermission();
     final accOk = await FocusGuardPlatform.hasAndroidAccessibilityPermission();
-    if (mounted) {
-      setState(() {
-        _androidUsageAccess = usageOk;
-        _androidOverlayAccess = overlayOk;
-        _androidAccessibility = accOk;
-      });
+    if (!mounted) return;
+    setState(() {
+      _androidUsageAccess = usageOk;
+      _androidOverlayAccess = overlayOk;
+      _androidAccessibility = accOk;
+    });
+    if (!FocusGuardPlatform.isWebPlatform &&
+        (accOk || (usageOk && overlayOk)) &&
+        !widget.state.alwaysShieldApps) {
+      await widget.state.setAlwaysShieldApps(true);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Shield ARMED! Instagram & blocked apps are now locked.'),
+          ),
+        );
+      }
+    } else if (!FocusGuardPlatform.isWebPlatform && widget.state.alwaysShieldApps) {
+      await widget.state.setAlwaysShieldApps(true);
     }
   }
 
@@ -472,53 +482,81 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                         ],
                       ),
                     ),
-                    if (!FocusGuardPlatform.isWebPlatform &&
-                        (!_androidAccessibility || !_androidUsageAccess || !_androidOverlayAccess)) ...[
+                    if (!FocusGuardPlatform.isWebPlatform) ...[
                       const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF2F2),
+                          color: _androidAccessibility && (s.alwaysShieldApps || s.timerRunning)
+                              ? const Color(0xFFECFDF5)
+                              : const Color(0xFFFEF2F2),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: AppTheme.warmBorder),
+                          border: Border.all(
+                            color: _androidAccessibility && (s.alwaysShieldApps || s.timerRunning)
+                                ? const Color(0xFF86EFAC)
+                                : AppTheme.warmBorder,
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'Enable Permissions to Block Instagram & Shorts Instantly:',
-                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
+                            Text(
+                              _androidAccessibility
+                                  ? ((s.alwaysShieldApps || s.timerRunning)
+                                      ? 'SHIELD ARMED: Blocking toggled apps (Instagram, Shorts, etc.) right now!'
+                                      : 'Accessibility Ready — turn on Always-On Blocker or Start Sprint to lock Instagram.')
+                                  : 'Enable Accessibility Shield to Block Instagram & Shorts Instantly:',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: _androidAccessibility ? AppTheme.success : AppTheme.ink,
+                              ),
                             ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                if (!_androidAccessibility)
-                                  FilledButton.icon(
-                                    onPressed: FocusGuardPlatform.openAndroidAccessibilitySettings,
-                                    icon: const Icon(Icons.accessibility_new, size: 17),
-                                    label: const Text('1. Enable Accessibility Shield'),
+                            if (!_androidAccessibility) ...[
+                              const SizedBox(height: 4),
+                              const Text(
+                                'If Android shows "Restricted setting", tap Open App Info -> 3 dots (⋮) top-right -> Allow restricted settings, then turn on StudySprint Focus Shield.',
+                                style: TextStyle(fontSize: 11.5, color: AppTheme.mutedInk),
+                              ),
+                            ],
+                            if (!_androidAccessibility || !_androidUsageAccess || !_androidOverlayAccess) ...[
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  if (!_androidAccessibility)
+                                    FilledButton.icon(
+                                      onPressed: FocusGuardPlatform.openAndroidAccessibilitySettings,
+                                      icon: const Icon(Icons.accessibility_new, size: 17),
+                                      label: const Text('1. Enable Accessibility Shield'),
+                                    ),
+                                  if (!_androidAccessibility || !_androidUsageAccess)
+                                    OutlinedButton.icon(
+                                      onPressed: FocusGuardPlatform.openAndroidAppSettings,
+                                      icon: const Icon(Icons.security_outlined, size: 17),
+                                      label: const Text('Open App Info (Restricted Fix)'),
+                                    ),
+                                  if (!_androidUsageAccess)
+                                    OutlinedButton.icon(
+                                      onPressed: FocusGuardPlatform.openAndroidUsageSettings,
+                                      icon: const Icon(Icons.query_stats, size: 17),
+                                      label: const Text('2. Usage Access'),
+                                    ),
+                                  if (!_androidOverlayAccess)
+                                    OutlinedButton.icon(
+                                      onPressed: FocusGuardPlatform.openAndroidOverlaySettings,
+                                      icon: const Icon(Icons.layers_outlined, size: 17),
+                                      label: const Text('3. Display Over Apps'),
+                                    ),
+                                  TextButton.icon(
+                                    onPressed: _checkAndroidPermissions,
+                                    icon: const Icon(Icons.refresh, size: 17),
+                                    label: const Text('Recheck'),
                                   ),
-                                if (!_androidUsageAccess)
-                                  OutlinedButton.icon(
-                                    onPressed: FocusGuardPlatform.openAndroidUsageSettings,
-                                    icon: const Icon(Icons.query_stats, size: 17),
-                                    label: const Text('2. Grant Usage Access'),
-                                  ),
-                                if (!_androidOverlayAccess)
-                                  OutlinedButton.icon(
-                                    onPressed: FocusGuardPlatform.openAndroidOverlaySettings,
-                                    icon: const Icon(Icons.layers_outlined, size: 17),
-                                    label: const Text('3. Display Over Apps'),
-                                  ),
-                                TextButton.icon(
-                                  onPressed: _checkAndroidPermissions,
-                                  icon: const Icon(Icons.refresh, size: 17),
-                                  label: const Text('Recheck'),
-                                ),
-                              ],
-                            ),
+                                ],
+                              ),
+                            ],
                           ],
                         ),
                       ),

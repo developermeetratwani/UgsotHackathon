@@ -629,6 +629,7 @@ class WorkspaceData {
     this.joinedGroupCode = 'SS-10CBSE',
     this.blockShortsAndReels = true,
     this.strictFocusLock = true,
+    this.alwaysShieldApps = false,
     this.blocksTriggeredToday = 4,
     this.minutesReclaimed = 55,
     this.focusCoins = 120,
@@ -648,6 +649,7 @@ class WorkspaceData {
   final String joinedGroupCode;
   final bool blockShortsAndReels;
   final bool strictFocusLock;
+  final bool alwaysShieldApps;
   final int blocksTriggeredToday;
   final int minutesReclaimed;
   final int focusCoins;
@@ -667,6 +669,7 @@ class WorkspaceData {
     String? joinedGroupCode,
     bool? blockShortsAndReels,
     bool? strictFocusLock,
+    bool? alwaysShieldApps,
     int? blocksTriggeredToday,
     int? minutesReclaimed,
     int? focusCoins,
@@ -686,6 +689,7 @@ class WorkspaceData {
       joinedGroupCode: joinedGroupCode ?? this.joinedGroupCode,
       blockShortsAndReels: blockShortsAndReels ?? this.blockShortsAndReels,
       strictFocusLock: strictFocusLock ?? this.strictFocusLock,
+      alwaysShieldApps: alwaysShieldApps ?? this.alwaysShieldApps,
       blocksTriggeredToday: blocksTriggeredToday ?? this.blocksTriggeredToday,
       minutesReclaimed: minutesReclaimed ?? this.minutesReclaimed,
       focusCoins: focusCoins ?? this.focusCoins,
@@ -707,6 +711,7 @@ class WorkspaceData {
         'joinedGroupCode': joinedGroupCode,
         'blockShortsAndReels': blockShortsAndReels,
         'strictFocusLock': strictFocusLock,
+        'alwaysShieldApps': alwaysShieldApps,
         'blocksTriggeredToday': blocksTriggeredToday,
         'minutesReclaimed': minutesReclaimed,
         'focusCoins': focusCoins,
@@ -763,6 +768,7 @@ class WorkspaceData {
       joinedGroupCode: json['joinedGroupCode']?.toString() ?? 'SS-10CBSE',
       blockShortsAndReels: json['blockShortsAndReels'] != false,
       strictFocusLock: json['strictFocusLock'] != false,
+      alwaysShieldApps: json['alwaysShieldApps'] == true,
       blocksTriggeredToday: (json['blocksTriggeredToday'] as num?)?.toInt() ?? 0,
       minutesReclaimed: (json['minutesReclaimed'] as num?)?.toInt() ?? 0,
       focusCoins: (json['focusCoins'] as num?)?.toInt() ?? 0,

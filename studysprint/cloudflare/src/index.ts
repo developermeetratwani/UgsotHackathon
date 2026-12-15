@@ -612,6 +612,44 @@ function renderShareHtml(snapshot: Record<string, unknown>): string {
 </html>`;
 }
 
+function renderDownloadHtml(): string {
+	return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Download StudySprint Android App (.apk)</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #fff7ed; --surface: #ffffff; --border: #fed7aa; --text: #0f172a; --muted: #475569; --accent: #b83a06; --accent-ink: #ffffff; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --surface: #1e293b; --border: #9a3412; --text: #f8fafc; --muted: #cbd5e1; --accent: #fb923c; --accent-ink: #0f172a; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: clamp(1rem, 4vw, 2rem); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    main { width: min(100%, 34rem); background: var(--surface); border: 2px solid var(--border); border-radius: 1.25rem; padding: clamp(1.25rem, 4vw, 2rem); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08); }
+    h1 { margin: 0 0 0.5rem; font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--accent); }
+    .btn { display: grid; place-items: center; min-height: 48px; margin: 1rem 0; padding: 0.75rem 1rem; border-radius: 0.85rem; background: var(--accent); color: var(--accent-ink); font-weight: 800; text-decoration: none; text-align: center; }
+    .sec { display: grid; place-items: center; min-height: 44px; padding: 0.65rem 1rem; border-radius: 0.85rem; border: 2px solid var(--border); color: var(--accent); font-weight: 700; text-decoration: none; }
+    ol { padding-left: 1.25rem; color: var(--muted); }
+    li { margin-bottom: 0.45rem; }
+    @media (forced-colors: active) { main, .btn, .sec { border: 2px solid CanvasText; } }
+  </style>
+</head>
+<body>
+  <main role="main">
+    <h1>StudySprint Android App (.apk)</h1>
+    <p>Install the native Android app to block Instagram, YouTube Shorts, Snapchat, and distracting apps using Focus Shield.</p>
+    <a class="btn" href="/downloads/studysprint.apk" download="StudySprint.apk">Click Here to Download StudySprint.apk (22.6 MB)</a>
+    <ol>
+      <li>Tap <strong>Download StudySprint.apk</strong> and install the APK.</li>
+      <li>Open StudySprint -> <strong>Focus</strong> tab -> tap <strong>1. Enable Accessibility Shield</strong> (if Android shows "Restricted setting", tap <strong>Open App Info -> 3 dots (&#8942;) -> Allow restricted settings</strong>).</li>
+      <li>Turn on <strong>Always-On App Blocker</strong> or tap <strong>Start Sprint</strong> to lock Instagram immediately.</li>
+    </ol>
+    <a class="sec" href="/">Back to StudySprint Web App</a>
+  </main>
+</body>
+</html>`;
+}
+
 export default {
 	async fetch(request: Request): Promise<Response> {
 		const url = new URL(request.url);
@@ -639,6 +677,10 @@ export default {
 
 			if (method === "GET" && (path === "/auth" || path === "/login" || path === "/signup")) {
 				return htmlResponse(renderAuthHtml(path === "/signup" ? "signup" : "login"));
+			}
+
+			if (method === "GET" && (path === "/download" || path === "/apk")) {
+				return htmlResponse(renderDownloadHtml());
 			}
 
 			if (method === "POST" && path === "/api/auth/signup") {

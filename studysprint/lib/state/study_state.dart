@@ -38,7 +38,6 @@ class StudyState extends ChangeNotifier {
   String _timerTopic = 'Focus Sprint';
   int _sprintDistractions = 0;
   bool _focusLockEnabled = true;
-  bool _alwaysShieldApps = false;
 
   // Coach / Share / Groups runtime state
   String? _aiCoachReply;
@@ -65,7 +64,7 @@ class StudyState extends ChangeNotifier {
   String get timerTopic => _timerTopic;
   int get sprintDistractions => _sprintDistractions;
   bool get focusLockEnabled => _focusLockEnabled;
-  bool get alwaysShieldApps => _alwaysShieldApps;
+  bool get alwaysShieldApps => _data.alwaysShieldApps;
   int get sprintFocusIntegrity => (100 - (_sprintDistractions * 8)).clamp(20, 100);
 
   String? get aiCoachReply => _aiCoachReply;
@@ -117,6 +116,10 @@ class StudyState extends ChangeNotifier {
     _activeGroup = _buildFallbackGroup(_data.joinedGroupCode);
     _initialized = true;
     notifyListeners();
+
+    if (!FocusGuardPlatform.isWebPlatform && _data.alwaysShieldApps) {
+      unawaited(_syncActiveShieldState());
+    }
 
     final online = await _api.checkHealth(effectiveApiUrl, _workspaceId);
     if (online) {
@@ -269,7 +272,7 @@ class StudyState extends ChangeNotifier {
   }
 
   // Regain-style App Blocker Rules
-  bool get _shieldShouldBeActive => (_timerRunning && _focusLockEnabled) || _alwaysShieldApps;
+  bool get _shieldShouldBeActive => (_timerRunning && _focusLockEnabled) || _data.alwaysShieldApps;
 
   Future<void> _syncActiveShieldState() async {
     final active = _shieldShouldBeActive;
@@ -296,8 +299,7 @@ class StudyState extends ChangeNotifier {
   }
 
   Future<void> setAlwaysShieldApps(bool value) async {
-    _alwaysShieldApps = value;
-    notifyListeners();
+    await _commit(_data.copyWith(alwaysShieldApps: value));
     await _syncActiveShieldState();
   }
 

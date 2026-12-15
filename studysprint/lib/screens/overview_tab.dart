@@ -4,6 +4,7 @@ import '../core/app_theme.dart';
 import '../core/date_utils.dart';
 import '../core/validators.dart';
 import '../services/analytics_engine.dart';
+import '../services/focus_guard.dart';
 import '../state/study_state.dart';
 import '../widgets/charts.dart';
 
@@ -167,6 +168,12 @@ class OverviewTab extends StatelessWidget {
                                   onOpenAuthMode != null ? onOpenAuthMode!(true) : onOpenAuth?.call(),
                               child: const Text('Sign Up'),
                             ),
+                            if (FocusGuardPlatform.isWebPlatform)
+                              OutlinedButton.icon(
+                                onPressed: FocusGuardPlatform.downloadAndroidApk,
+                                icon: const Icon(Icons.android, size: 17, color: AppTheme.success),
+                                label: const Text('Download APK'),
+                              ),
                           ],
                         ),
                       ],

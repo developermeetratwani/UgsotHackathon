@@ -612,6 +612,14 @@ export function createApp({ store, webDistDir, env = process.env }) {
   app.get('/login', (_req, res) => sendAuthHtml(res, 'login'));
   app.get('/signup', (_req, res) => sendAuthHtml(res, 'signup'));
 
+  app.get(['/download', '/apk'], (_req, res) => {
+    res.type('html').send(`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Download StudySprint Android APK</title>
+<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font-family:system-ui,sans-serif;background:#fff7ed;color:#0f172a}main{max-width:520px;background:#fff;border:2px solid #fed7aa;border-radius:20px;padding:24px}a.btn{display:grid;place-items:center;min-height:48px;background:#b83a06;color:#fff;font-weight:800;border-radius:12px;text-decoration:none;margin:14px 0}</style></head>
+<body><main><h1>StudySprint Android App (.apk)</h1><p>Install the native Android APK to block Instagram, Shorts, and Games.</p><a class="btn" href="/downloads/studysprint.apk" download="StudySprint.apk">Click Here to Download StudySprint.apk</a><a href="/">Back to StudySprint</a></main></body></html>`);
+  });
+
   app.get('/api/workspace', async (req, res) => {
     const ws = requireWorkspaceId(req, res);
     if (!ws) return;

@@ -55,4 +55,8 @@ it("serves /api/health, auth signup/login, session validation, and /auth HTML", 
 	const loginPage = await exports.default.fetch("https://example.com/login");
 	expect(loginPage.status).toBe(200);
 	expect(await loginPage.text()).toContain("let mode = 'login'");
+
+	const dlPage = await exports.default.fetch("https://example.com/download");
+	expect(dlPage.status).toBe(200);
+	expect(await dlPage.text()).toContain("/downloads/studysprint.apk");
 });

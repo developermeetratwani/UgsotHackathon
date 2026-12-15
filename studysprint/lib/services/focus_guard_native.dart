@@ -68,6 +68,12 @@ class FocusGuardPlatform {
     } catch (_) {}
   }
 
+  static Future<void> openAndroidAppSettings() async {
+    try {
+      await _channel.invokeMethod<void>('openAppSettings');
+    } catch (_) {}
+  }
+
   static void downloadAndroidApk() {}
 
   static Future<bool> syncNativeAppBlocker({

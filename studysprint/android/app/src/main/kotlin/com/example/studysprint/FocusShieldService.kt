@@ -26,16 +26,24 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /**
- * Foreground Service powering real-time Android app blocking during Focus Shield sprints.
- * Uses UsageStatsManager.queryEvents (ACTIVITY_RESUMED) + WindowManager system overlay
- * so Android 10-15 background activity restrictions cannot bypass the shield.
+ * Foreground Service backup & shared rule store for Focus Shield.
+ * Persists comma-separated package rules cleanly in SharedPreferences so
+ * FocusAccessibilityService and UsageEvents polling always read identical active targets.
  */
 class FocusShieldService : Service() {
+    data class ShieldRules(
+        val active: Boolean,
+        val packages: Set<String>,
+        val blockShorts: Boolean,
+        val subject: String,
+    )
+
     companion object {
         const val PREFS_NAME = "studysprint_shield_prefs"
         const val KEY_ACTIVE = "shield_active"
-        const val KEY_PACKAGES = "blocked_packages"
+        const val KEY_PACKAGES_CSV = "blocked_packages_csv"
         const val KEY_BLOCK_SHORTS = "block_shorts"
+        const val KEY_SUBJECT = "shield_subject"
 
         const val ACTION_START = "com.example.studysprint.SHIELD_START"
         const val ACTION_STOP = "com.example.studysprint.SHIELD_STOP"
@@ -49,10 +57,10 @@ class FocusShieldService : Service() {
             private set
 
         private val APP_SYNONYMS: Map<String, List<String>> = mapOf(
-            "instagram" to listOf("com.instagram.android", "com.instagram.lite"),
+            "instagram" to listOf("com.instagram.android", "com.instagram.lite", "instagram"),
             "youtube" to listOf("com.google.android.youtube", "com.google.android.apps.youtube.kids"),
             "shorts" to listOf("com.google.android.youtube"),
-            "snapchat" to listOf("com.snapchat.android"),
+            "snapchat" to listOf("com.snapchat.android", "snapchat"),
             "whatsapp" to listOf("com.whatsapp", "com.whatsapp.w4b"),
             "facebook" to listOf("com.facebook.katana", "com.facebook.lite"),
             "twitter" to listOf("com.twitter.android"),
@@ -74,7 +82,9 @@ class FocusShieldService : Service() {
                 for (token in lower.split("·", ",")) {
                     val trimmed = token.trim()
                     if (trimmed.isEmpty()) continue
-                    if (trimmed.startsWith("com.") || trimmed.startsWith("org.") || trimmed.startsWith("in.")) {
+                    if ((trimmed.startsWith("com.") || trimmed.startsWith("org.") || trimmed.startsWith("in.")) &&
+                        !trimmed.endsWith(".com")
+                    ) {
                         resolved.add(trimmed)
                     }
                     for ((keyword, pkgs) in APP_SYNONYMS) {
@@ -89,34 +99,70 @@ class FocusShieldService : Service() {
             }
             return resolved
         }
+
+        fun saveShieldRules(
+            context: Context,
+            active: Boolean,
+            packages: Set<String>,
+            blockShorts: Boolean,
+            subject: String,
+        ) {
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_ACTIVE, active && packages.isNotEmpty())
+                .putString(KEY_PACKAGES_CSV, packages.joinToString(","))
+                .putBoolean(KEY_BLOCK_SHORTS, blockShorts)
+                .putString(KEY_SUBJECT, subject)
+                .commit()
+        }
+
+        fun loadShieldRules(context: Context): ShieldRules {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val active = prefs.getBoolean(KEY_ACTIVE, false)
+            val csv = prefs.getString(KEY_PACKAGES_CSV, "") ?: ""
+            val pkgs = csv.split(",")
+                .map { it.trim().lowercase() }
+                .filter { it.isNotEmpty() }
+                .toSet()
+            val blockShorts = prefs.getBoolean(KEY_BLOCK_SHORTS, true)
+            val subject = prefs.getString(KEY_SUBJECT, "Focus Sprint") ?: "Focus Sprint"
+            return ShieldRules(active = active, packages = pkgs, blockShorts = blockShorts, subject = subject)
+        }
     }
 
     private val handler = Handler(Looper.getMainLooper())
     private var blockedPackages: Set<String> = emptySet()
     private var currentSubject: String = "Study Sprint"
-    private var lastDetectedForeground: String? = null
     private var lastTriggerMs: Long = 0L
     private var overlayView: LinearLayout? = null
 
     private val pollRunnable = object : Runnable {
         override fun run() {
             if (!isRunning) return
+            val rules = loadShieldRules(this@FocusShieldService)
+            if (!rules.active) {
+                dismissOverlay()
+                handler.postDelayed(this, 600L)
+                return
+            }
+            blockedPackages = rules.packages
+            currentSubject = rules.subject
+
             val fg = queryLatestForegroundPackage()
             if (fg != null) {
-                lastDetectedForeground = fg
-            }
-            val activePkg = lastDetectedForeground
-            if (activePkg != null && activePkg == packageName) {
-                dismissOverlay()
-            } else if (activePkg != null && shouldBlockPackage(activePkg)) {
-                val now = System.currentTimeMillis()
-                if (now - lastTriggerMs >= 1100L) {
-                    lastTriggerMs = now
-                    showShieldOverlay(activePkg)
-                    bringStudySprintToFront()
+                val lower = fg.lowercase()
+                if (lower == packageName.lowercase() || lower.contains("launcher")) {
+                    dismissOverlay()
+                } else if (shouldBlockPackage(lower)) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastTriggerMs >= 1000L) {
+                        lastTriggerMs = now
+                        showShieldOverlay(fg)
+                        bringStudySprintToFront()
+                    }
                 }
             }
-            handler.postDelayed(this, 450L)
+            handler.postDelayed(this, 500L)
         }
     }
 
@@ -132,12 +178,17 @@ class FocusShieldService : Service() {
             return START_NOT_STICKY
         }
 
-        val pkgs = intent?.getStringArrayListExtra(EXTRA_PACKAGES) ?: arrayListOf()
-        blockedPackages = pkgs.toSet()
-        currentSubject = intent?.getStringExtra(EXTRA_SUBJECT)?.takeIf { it.isNotBlank() } ?: "Focus Sprint"
+        val rules = loadShieldRules(this)
+        val pkgs = intent?.getStringArrayListExtra(EXTRA_PACKAGES)
+        blockedPackages = if (!pkgs.isNullOrEmpty()) pkgs.toSet() else rules.packages
+        currentSubject = intent?.getStringExtra(EXTRA_SUBJECT)?.takeIf { it.isNotBlank() } ?: rules.subject
 
         ensureNotificationChannel()
-        startForeground(NOTIFICATION_ID, buildNotification())
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification())
+        } catch (_: Throwable) {
+            // Safely continue polling if OS denies FGS notification in edge OEM states.
+        }
         isRunning = true
         handler.removeCallbacks(pollRunnable)
         handler.post(pollRunnable)
@@ -151,13 +202,12 @@ class FocusShieldService : Service() {
         super.onDestroy()
     }
 
-    private fun shouldBlockPackage(pkg: String): Boolean {
-        val lower = pkg.lowercase()
-        if (lower == packageName.lowercase()) return false
-        if (lower.contains("launcher") || lower == "com.android.systemui" || lower == "com.android.settings") {
+    private fun shouldBlockPackage(lowerPkg: String): Boolean {
+        if (lowerPkg == packageName.lowercase()) return false
+        if (lowerPkg.contains("launcher") || lowerPkg == "com.android.systemui" || lowerPkg == "com.android.settings") {
             return false
         }
-        return blockedPackages.any { target -> lower == target || lower.contains(target) }
+        return blockedPackages.any { target -> lowerPkg == target || lowerPkg.contains(target) }
     }
 
     private fun hasUsageStatsPermission(): Boolean {
@@ -174,7 +224,7 @@ class FocusShieldService : Service() {
         if (!hasUsageStatsPermission()) return null
         val usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val end = System.currentTimeMillis()
-        val events = usm.queryEvents(end - 60_000L, end)
+        val events = usm.queryEvents(end - 12_000L, end)
         val event = UsageEvents.Event()
         var latestPkg: String? = null
         var latestTime = 0L
@@ -203,12 +253,11 @@ class FocusShieldService : Service() {
             }
             startActivity(intent)
         } catch (_: Throwable) {
-            // If Android blocks background activity launch, WindowManager overlay still stays visible.
         }
     }
 
     private fun showShieldOverlay(blockedPkg: String) {
-        if (!Settings.canDrawOverlays(this)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) return
         if (overlayView != null) return
         val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
 
@@ -221,7 +270,7 @@ class FocusShieldService : Service() {
         }
 
         val badge = TextView(this).apply {
-            text = "SHIELD ACTIVE"
+            text = "STUDYSPRINT SHIELD ACTIVE"
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#FED7AA"))
@@ -238,7 +287,7 @@ class FocusShieldService : Service() {
         }
 
         val body = TextView(this).apply {
-            text = "Blocked $blockedPkg while studying $currentSubject.\nTake a breath and stay locked in."
+            text = "Paused $blockedPkg while studying $currentSubject.\nStay locked in and protect your streak."
             textSize = 15f
             setTextColor(Color.parseColor("#FFF7ED"))
             gravity = Gravity.CENTER

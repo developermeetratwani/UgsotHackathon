@@ -3,49 +3,163 @@ package com.example.studysprint
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.os.Build
+import android.view.Gravity
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 
 /**
- * Real-time AccessibilityService blocker (Regain/Opal pattern).
- * Fires instantaneously when any distracting app (Instagram, Snapchat, Games, YouTube Shorts)
- * opens on screen, performs GLOBAL_ACTION_HOME, and brings StudySprint back to focus.
+ * Primary zero-delay Android app blocker using AccessibilityService + TYPE_ACCESSIBILITY_OVERLAY.
+ * Draws a full-screen StudySprint Lock UI directly on top of Instagram, Snapchat, Games, or
+ * YouTube Shorts without requiring SYSTEM_ALERT_WINDOW or background activity launch exemptions.
  */
 class FocusAccessibilityService : AccessibilityService() {
     private var lastTriggerMs: Long = 0L
+    private var overlayView: LinearLayout? = null
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         val ev = event ?: return
         val pkg = ev.packageName?.toString()?.lowercase() ?: return
-        if (pkg == packageName.lowercase() || pkg.contains("launcher") || pkg == "com.android.systemui") {
+
+        if (pkg == packageName.lowercase() || pkg.contains("launcher") || pkg.contains("home")) {
+            dismissOverlay()
+            return
+        }
+        if (pkg == "com.android.systemui" || pkg == "com.android.settings") {
             return
         }
 
-        val prefs = getSharedPreferences(FocusShieldService.PREFS_NAME, Context.MODE_PRIVATE)
-        val active = prefs.getBoolean(FocusShieldService.KEY_ACTIVE, false)
-        if (!active) return
+        val rules = FocusShieldService.loadShieldRules(this)
+        if (!rules.active) {
+            dismissOverlay()
+            return
+        }
 
-        val blocked = prefs.getStringSet(FocusShieldService.KEY_PACKAGES, emptySet()) ?: emptySet()
-        val blockShorts = prefs.getBoolean(FocusShieldService.KEY_BLOCK_SHORTS, true)
+        var blockedMatch = rules.packages.any { target -> pkg == target || pkg.contains(target) }
+        var blockLabel = pkg
 
-        var shouldBlock = blocked.any { target -> pkg == target || pkg.contains(target) }
-
-        // Detect YouTube Shorts or Instagram Reels even when full app isn't listed separately.
-        if (!shouldBlock && blockShorts) {
+        if (!blockedMatch && rules.blockShorts) {
             if (pkg == "com.google.android.youtube" && containsShortsNode(rootInActiveWindow)) {
-                shouldBlock = true
+                blockedMatch = true
+                blockLabel = "YouTube Shorts"
             } else if (pkg.contains("instagram") && containsReelsNode(rootInActiveWindow)) {
-                shouldBlock = true
+                blockedMatch = true
+                blockLabel = "Instagram Reels"
             }
         }
 
-        if (!shouldBlock) return
+        if (!blockedMatch) {
+            dismissOverlay()
+            return
+        }
 
         val now = System.currentTimeMillis()
-        if (now - lastTriggerMs < 900L) return
+        if (now - lastTriggerMs < 700L && overlayView != null) return
         lastTriggerMs = now
 
-        performGlobalAction(GLOBAL_ACTION_HOME)
+        // First attach full-screen Accessibility Overlay directly above Instagram/Shorts.
+        showAccessibilityOverlay(blockLabel, rules.subject)
+    }
+
+    private fun showAccessibilityOverlay(blockedName: String, subject: String) {
+        if (overlayView != null) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP_MR1) {
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            return
+        }
+
+        val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val density = resources.displayMetrics.density
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.parseColor("#B83A06"))
+            val pad = (density * 28).toInt()
+            setPadding(pad, pad, pad, pad)
+        }
+
+        val badge = TextView(this).apply {
+            text = "STUDYSPRINT FOCUS SHIELD"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#FED7AA"))
+            gravity = Gravity.CENTER
+        }
+
+        val title = TextView(this).apply {
+            text = "Distraction Blocked"
+            textSize = 26f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, (density * 14).toInt(), 0, (density * 10).toInt())
+        }
+
+        val body = TextView(this).apply {
+            text = "Blocked $blockedName while $subject is locked.\nClose the app or return to your sprint."
+            textSize = 15f
+            setTextColor(Color.parseColor("#FFF7ED"))
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, (density * 26).toInt())
+        }
+
+        val returnBtn = Button(this).apply {
+            text = "Return to StudySprint"
+            setTypeface(null, Typeface.BOLD)
+            setBackgroundColor(Color.WHITE)
+            setTextColor(Color.parseColor("#B83A06"))
+            setPadding((density * 22).toInt(), (density * 14).toInt(), (density * 22).toInt(), (density * 14).toInt())
+            setOnClickListener {
+                dismissOverlay()
+                performGlobalAction(GLOBAL_ACTION_HOME)
+                launchStudySprint()
+            }
+        }
+
+        val exitHomeBtn = Button(this).apply {
+            text = "Exit to Home Screen"
+            setTextColor(Color.parseColor("#FFF7ED"))
+            setBackgroundColor(Color.TRANSPARENT)
+            setPadding((density * 16).toInt(), (density * 14).toInt(), (density * 16).toInt(), (density * 10).toInt())
+            setOnClickListener {
+                dismissOverlay()
+                performGlobalAction(GLOBAL_ACTION_HOME)
+            }
+        }
+
+        container.addView(badge)
+        container.addView(title)
+        container.addView(body)
+        container.addView(returnBtn)
+        container.addView(exitHomeBtn)
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        )
+
+        try {
+            wm.addView(container, params)
+            overlayView = container
+        } catch (_: Throwable) {
+            overlayView = null
+            performGlobalAction(GLOBAL_ACTION_HOME)
+            launchStudySprint()
+        }
+    }
+
+    private fun launchStudySprint() {
         try {
             val intent = Intent(this, MainActivity::class.java).apply {
                 addFlags(
@@ -55,6 +169,16 @@ class FocusAccessibilityService : AccessibilityService() {
                 )
             }
             startActivity(intent)
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun dismissOverlay() {
+        val view = overlayView ?: return
+        overlayView = null
+        try {
+            val wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            wm.removeView(view)
         } catch (_: Throwable) {
         }
     }
@@ -88,5 +212,12 @@ class FocusAccessibilityService : AccessibilityService() {
         return false
     }
 
-    override fun onInterrupt() {}
+    override fun onInterrupt() {
+        dismissOverlay()
+    }
+
+    override fun onDestroy() {
+        dismissOverlay()
+        super.onDestroy()
+    }
 }

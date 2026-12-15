@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_theme.dart';
+import '../services/focus_guard.dart';
 import '../state/study_state.dart';
 import '../widgets/profile_setup_sheet.dart';
 
@@ -504,6 +505,36 @@ class _AuthScreenState extends State<AuthScreen> {
                               'Continue as Guest / Demo (No Login Needed)',
                             ),
                           ),
+                          if (FocusGuardPlatform.isWebPlatform) ...[
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppTheme.softPeach,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: AppTheme.warmBorder),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const Text(
+                                    'Want to block Instagram & mobile apps on Android?',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12.5,
+                                      color: AppTheme.ink,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  OutlinedButton.icon(
+                                    onPressed: FocusGuardPlatform.downloadAndroidApk,
+                                    icon: const Icon(Icons.android, color: AppTheme.success),
+                                    label: const Text('Download Android App (.apk) — Click Here'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
