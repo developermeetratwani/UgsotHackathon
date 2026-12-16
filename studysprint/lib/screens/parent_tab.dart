@@ -338,21 +338,43 @@ class _ParentTabState extends State<ParentTab> {
                         ),
                       ),
                       if (portal.passActive)
-                        OutlinedButton.icon(
-                          onPressed: () {
-                            final report =
-                                'StudySprint Parent Report — ${p.name} (${p.studentClass} ${p.boardOrExam})\n'
-                                'Last 7 Days: ${StudyDateUtils.formatHours(m.last7DaysHours)}/${StudyDateUtils.formatHours(m.goalHours)}h\n'
-                                'Quiz Average: ${m.avgQuizPercent}% across ${quizzes.length} tests\n'
-                                'Weakest Subject: ${m.weakestSubject?.subject ?? "None"}\n'
-                                'Focus Integrity: ${m.avgFocusIntegrity}%';
-                            Clipboard.setData(ClipboardData(text: report));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Copied Parent Weekly Report!')),
-                            );
-                          },
-                          icon: const Icon(Icons.copy, size: 16),
-                          label: const Text('Copy Report'),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                final report =
+                                    'StudySprint Report — ${p.name} (${p.studentClass} ${p.boardOrExam})\n'
+                                    '7 Days: ${StudyDateUtils.formatHours(m.last7DaysHours)}/${StudyDateUtils.formatHours(m.goalHours)}h\n'
+                                    'Quiz Avg: ${m.avgQuizPercent}% (${quizzes.length} tests)\n'
+                                    'Weakest: ${m.weakestSubject?.subject ?? "None"}';
+                                FocusGuardPlatform.shareText(
+                                  text: report,
+                                  title: 'StudySprint Parent Report',
+                                  preferWhatsApp: true,
+                                );
+                              },
+                              icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                              label: const Text('WhatsApp'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                final report =
+                                    'StudySprint Parent Report — ${p.name} (${p.studentClass} ${p.boardOrExam})\n'
+                                    'Last 7 Days: ${StudyDateUtils.formatHours(m.last7DaysHours)}/${StudyDateUtils.formatHours(m.goalHours)}h\n'
+                                    'Quiz Average: ${m.avgQuizPercent}% across ${quizzes.length} tests\n'
+                                    'Weakest Subject: ${m.weakestSubject?.subject ?? "None"}\n'
+                                    'Focus Integrity: ${m.avgFocusIntegrity}%';
+                                Clipboard.setData(ClipboardData(text: report));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Copied Parent Weekly Report!')),
+                                );
+                              },
+                              icon: const Icon(Icons.copy, size: 16),
+                              label: const Text('Copy'),
+                            ),
+                          ],
                         ),
                     ],
                   ),

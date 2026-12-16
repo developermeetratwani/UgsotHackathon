@@ -40,6 +40,7 @@ class _AuthScreenState extends State<AuthScreen> {
   String _role = 'Student';
   late String _studentClass;
   late String _boardOrExam;
+  String? _avatarData;
 
   @override
   void initState() {
@@ -57,6 +58,7 @@ class _AuthScreenState extends State<AuthScreen> {
     _boardOrExam = kBoardsAndExams.contains(p.boardOrExam)
         ? p.boardOrExam
         : 'JEE (Main & Adv)';
+    _avatarData = p.avatarData;
   }
 
   @override
@@ -117,6 +119,7 @@ class _AuthScreenState extends State<AuthScreen> {
         role: _role,
         studentClass: _studentClass,
         boardOrExam: _boardOrExam,
+        avatarData: _avatarData,
       );
     } else {
       error = await widget.state.loginAccount(
@@ -202,15 +205,6 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Plan sessions, block distractions, and prep for exams.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppTheme.mutedGray,
-                        height: 1.4,
-                      ),
-                    ),
                     if (profile.isLoggedIn) ...[
                       const SizedBox(height: 12),
                       Container(
@@ -222,8 +216,12 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.verified_user, color: AppTheme.brandLime, size: 18),
-                            const SizedBox(width: 8),
+                            UserAvatar(
+                              name: profile.name,
+                              avatarData: profile.avatarData,
+                              size: 36,
+                            ),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 '${profile.name} · ${profile.role}',
@@ -242,6 +240,15 @@ class _AuthScreenState extends State<AuthScreen> {
                             ),
                           ],
                         ),
+                      ),
+                      const SizedBox(height: 10),
+                      AvatarPickerRow(
+                        name: profile.name,
+                        avatarData: profile.avatarData,
+                        onChanged: (next) async {
+                          await widget.state.setAvatarData(next);
+                          if (mounted) setState(() => _avatarData = next);
+                        },
                       ),
                     ],
                   ],
@@ -310,9 +317,16 @@ class _AuthScreenState extends State<AuthScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (_isSignUp) ...[
+                              AvatarPickerRow(
+                                name: _nameCtrl.text.isEmpty ? 'S' : _nameCtrl.text,
+                                avatarData: _avatarData,
+                                onChanged: (next) => setState(() => _avatarData = next),
+                              ),
+                              const SizedBox(height: 12),
                               TextFormField(
                                 controller: _nameCtrl,
                                 textInputAction: TextInputAction.next,
+                                onChanged: (_) => setState(() {}),
                                 decoration: const InputDecoration(
                                   labelText: 'Full Name',
                                   hintText: 'Aarav Sharma',
@@ -523,11 +537,6 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Install the Android app to block Instagram and Shorts during study sessions.',
-                      style: TextStyle(fontSize: 12, color: AppTheme.mutedGray),
                     ),
                     const SizedBox(height: 10),
                     OutlinedButton.icon(

@@ -19,13 +19,53 @@ class FocusGuardPlatform {
 
   static Future<void> exitFullscreen() async {}
 
-  static void startAmbientSoundscape(String track) {
-    if (track != 'No Music' && track.isNotEmpty) {
-      SystemSound.play(SystemSoundType.click);
+  static Future<void> startAmbientSoundscape(String track, {double volume = 0.6}) async {
+    try {
+      await _channel.invokeMethod<void>('startSoundscape', <String, dynamic>{
+        'track': track,
+        'volume': volume,
+      });
+    } catch (_) {}
+  }
+
+  static Future<void> stopAmbientSoundscape() async {
+    try {
+      await _channel.invokeMethod<void>('stopSoundscape');
+    } catch (_) {}
+  }
+
+  static Future<void> setAmbientVolume(double volume) async {
+    try {
+      await _channel.invokeMethod<void>('setSoundscapeVolume', <String, dynamic>{
+        'volume': volume,
+      });
+    } catch (_) {}
+  }
+
+  static Future<String?> pickAvatarImage() async {
+    try {
+      return await _channel.invokeMethod<String>('pickAvatarImage');
+    } catch (_) {
+      return null;
     }
   }
 
-  static void stopAmbientSoundscape() {}
+  static Future<bool> shareText({
+    required String text,
+    String title = 'Share StudySprint',
+    bool preferWhatsApp = false,
+  }) async {
+    try {
+      final ok = await _channel.invokeMethod<bool>('shareText', <String, dynamic>{
+        'text': text,
+        'title': title,
+        'preferWhatsApp': preferWhatsApp,
+      });
+      if (ok == true) return true;
+    } catch (_) {}
+    await Clipboard.setData(ClipboardData(text: text));
+    return false;
+  }
 
   static void playFocusChime({bool warning = false}) {
     SystemSound.play(SystemSoundType.click);

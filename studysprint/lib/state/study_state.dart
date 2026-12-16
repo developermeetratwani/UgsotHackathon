@@ -48,10 +48,12 @@ class StudyState extends ChangeNotifier {
   StudyGroup? _activeGroup;
   bool _groupBusy = false;
   String _soundscape = 'No Music';
+  double _soundscapeVolume = 0.6;
   bool _blockYtHomepage = true;
   bool _onlyStudyChannels = true;
 
   String get soundscape => _soundscape;
+  double get soundscapeVolume => _soundscapeVolume;
   bool get blockYtHomepage => _blockYtHomepage;
   bool get onlyStudyChannels => _onlyStudyChannels;
 
@@ -380,7 +382,7 @@ class StudyState extends ChangeNotifier {
   void setSoundscape(String track) {
     _soundscape = track;
     if (_timerRunning) {
-      FocusGuardPlatform.startAmbientSoundscape(track);
+      FocusGuardPlatform.startAmbientSoundscape(track, volume: _soundscapeVolume);
     }
     notifyListeners();
   }
@@ -390,8 +392,14 @@ class StudyState extends ChangeNotifier {
     if (track == 'No Music') {
       FocusGuardPlatform.stopAmbientSoundscape();
     } else {
-      FocusGuardPlatform.startAmbientSoundscape(track);
+      FocusGuardPlatform.startAmbientSoundscape(track, volume: _soundscapeVolume);
     }
+    notifyListeners();
+  }
+
+  void setSoundscapeVolume(double volume) {
+    _soundscapeVolume = volume.clamp(0.05, 1.0);
+    FocusGuardPlatform.setAmbientVolume(_soundscapeVolume);
     notifyListeners();
   }
 
@@ -428,7 +436,7 @@ class StudyState extends ChangeNotifier {
       }
     }
     if (_soundscape != 'No Music') {
-      FocusGuardPlatform.startAmbientSoundscape(_soundscape);
+      FocusGuardPlatform.startAmbientSoundscape(_soundscape, volume: _soundscapeVolume);
     }
     unawaited(_syncActiveShieldState());
 
@@ -638,21 +646,33 @@ class StudyState extends ChangeNotifier {
     ));
   }
 
-  // Student Profile (Class & Board / Entrance Exam)
+  // Student Profile (Class & Board / Entrance Exam + Avatar)
   Future<void> updateProfile({
     required String name,
     required String studentClass,
     required String boardOrExam,
+    String? avatarData,
   }) async {
     await _commit(_data.copyWith(
       profile: _data.profile.copyWith(
         name: name.trim().isEmpty ? 'Student' : name.trim(),
         studentClass: studentClass,
         boardOrExam: boardOrExam,
+        avatarData: avatarData,
         profileCustomized: true,
       ),
     ));
     await syncMeToGroup();
+  }
+
+  Future<void> setAvatarData(String? avatarData) async {
+    await _commit(_data.copyWith(
+      profile: _data.profile.copyWith(
+        avatarData: avatarData,
+        clearAvatar: avatarData == null,
+        profileCustomized: true,
+      ),
+    ));
   }
 
   Future<String?> signUpAccount({
@@ -662,6 +682,7 @@ class StudyState extends ChangeNotifier {
     required String role,
     required String studentClass,
     required String boardOrExam,
+    String? avatarData,
   }) async {
     final res = await _api.signUp(
       baseUrl: effectiveApiUrl,
@@ -684,6 +705,7 @@ class StudyState extends ChangeNotifier {
         role: user?['role']?.toString() ?? role,
         studentClass: user?['studentClass']?.toString() ?? studentClass,
         boardOrExam: user?['boardOrExam']?.toString() ?? boardOrExam,
+        avatarData: avatarData ?? _data.profile.avatarData,
         profileCustomized: true,
         isLoggedIn: true,
       ),

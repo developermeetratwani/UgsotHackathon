@@ -4,23 +4,28 @@ import android.app.AppOpsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.provider.Settings
+import android.util.Base64
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 
 /**
- * Native Android MethodChannel bridge for StudySprint Focus Shield.
- * Persists comma-separated package rules cleanly for FocusAccessibilityService
- * and optionally starts FocusShieldService as a backup foreground monitor.
+ * Native Android MethodChannel bridge for StudySprint Focus Shield,
+ * Razorpay Checkout, Avatar Picker, WhatsApp/System Share, and Soundscapes.
  */
 class MainActivity : FlutterActivity() {
     private val channelName = "studysprint/app_blocker"
     private val razorpayRequestCode = 9421
+    private val avatarPickerRequestCode = 9422
     private var pendingRazorpayResult: MethodChannel.Result? = null
+    private var pendingAvatarResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -159,12 +164,94 @@ class MainActivity : FlutterActivity() {
                             )
                         }
                     }
+                    "startSoundscape" -> {
+                        val track = call.argument<String>("track") ?: "No Music"
+                        val vol = (call.argument<Double>("volume") ?: 0.6).toFloat()
+                        FocusAudioEngine.start(track, vol)
+                        result.success(true)
+                    }
+                    "stopSoundscape" -> {
+                        FocusAudioEngine.stop()
+                        result.success(true)
+                    }
+                    "setSoundscapeVolume" -> {
+                        val vol = (call.argument<Double>("volume") ?: 0.6).toFloat()
+                        FocusAudioEngine.setVolume(vol)
+                        result.success(true)
+                    }
+                    "pickAvatarImage" -> {
+                        if (pendingAvatarResult != null) {
+                            result.success(null)
+                            return@setMethodCallHandler
+                        }
+                        pendingAvatarResult = result
+                        val pickIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            type = "image/*"
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                        }
+                        try {
+                            startActivityForResult(
+                                Intent.createChooser(pickIntent, "Choose Profile Photo"),
+                                avatarPickerRequestCode,
+                            )
+                        } catch (_: Throwable) {
+                            pendingAvatarResult = null
+                            result.success(null)
+                        }
+                    }
+                    "shareText" -> {
+                        val text = call.argument<String>("text") ?: ""
+                        val title = call.argument<String>("title") ?: "Share via"
+                        val preferWhatsApp = call.argument<Boolean>("preferWhatsApp") ?: false
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, text)
+                        }
+                        var launched = false
+                        if (preferWhatsApp) {
+                            try {
+                                val waIntent = Intent(sendIntent).apply {
+                                    setPackage("com.whatsapp")
+                                }
+                                startActivity(waIntent)
+                                launched = true
+                            } catch (_: Throwable) {
+                                try {
+                                    val waWeb = Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://wa.me/?text=${Uri.encode(text)}"),
+                                    )
+                                    startActivity(waWeb)
+                                    launched = true
+                                } catch (_: Throwable) {
+                                }
+                            }
+                        }
+                        if (!launched) {
+                            try {
+                                startActivity(Intent.createChooser(sendIntent, title))
+                                launched = true
+                            } catch (_: Throwable) {
+                            }
+                        }
+                        result.success(launched)
+                    }
                     else -> result.notImplemented()
                 }
             }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == avatarPickerRequestCode && pendingAvatarResult != null) {
+            val cb = pendingAvatarResult
+            pendingAvatarResult = null
+            if (resultCode == RESULT_OK && data?.data != null) {
+                cb?.success(encodeAvatarUri(data.data!!))
+            } else {
+                cb?.success(null)
+            }
+            return
+        }
         if (requestCode == razorpayRequestCode && pendingRazorpayResult != null) {
             val cb = pendingRazorpayResult
             pendingRazorpayResult = null
@@ -206,6 +293,24 @@ class MainActivity : FlutterActivity() {
         return enabled.split(":").any { item ->
             val parsed = ComponentName.unflattenFromString(item.trim())
             parsed == expected
+        }
+    }
+
+    private fun encodeAvatarUri(uri: Uri): String? {
+        return try {
+            contentResolver.openInputStream(uri)?.use { stream ->
+                val raw = BitmapFactory.decodeStream(stream) ?: return null
+                val size = minOf(raw.width, raw.height)
+                val x = (raw.width - size) / 2
+                val y = (raw.height - size) / 2
+                val square = Bitmap.createBitmap(raw, x, y, size, size)
+                val scaled = Bitmap.createScaledBitmap(square, 144, 144, true)
+                val out = ByteArrayOutputStream()
+                scaled.compress(Bitmap.CompressFormat.JPEG, 78, out)
+                "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+            }
+        } catch (_: Throwable) {
+            null
         }
     }
 }

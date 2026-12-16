@@ -309,11 +309,6 @@ class _PlanTabState extends State<PlanTab> {
                     ],
                   ),
                     ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Auto-generates curriculum MCQs when you finish a chapter or anytime you want practice.',
-                    style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
-                  ),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 10,
@@ -376,11 +371,6 @@ class _PlanTabState extends State<PlanTab> {
                   const Text(
                     'Spaced Repetition Revision Queue',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Auto-scheduled from confidence: 1–2 (+1d), 3 (+3d), 4 (+5d), 5 (+7d).',
-                    style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
                   ),
                   const SizedBox(height: 12),
                   if (queue.isEmpty)

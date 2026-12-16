@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/app_theme.dart';
 import '../models/study_models.dart';
+import 'brand_logo.dart';
 
 const List<String> kStudentClasses = <String>[
   'Class 6',
@@ -24,7 +24,7 @@ const List<String> kBoardsAndExams = <String>[
   'Olympiad / NTSE',
 ];
 
-/// Quick Student Onboarding / Sign Up (No Password) to select Class & Board / Entrance Exam.
+/// Student Profile sheet: Avatar Photo + Name + Class & Board/Exam.
 class ProfileSetupSheet extends StatefulWidget {
   const ProfileSetupSheet({super.key, required this.initial});
 
@@ -38,6 +38,7 @@ class _ProfileSetupSheetState extends State<ProfileSetupSheet> {
   late final TextEditingController _nameCtrl;
   late String _selectedClass;
   late String _selectedBoard;
+  String? _avatarData;
 
   @override
   void initState() {
@@ -49,6 +50,7 @@ class _ProfileSetupSheetState extends State<ProfileSetupSheet> {
     _selectedBoard = kBoardsAndExams.contains(widget.initial.boardOrExam)
         ? widget.initial.boardOrExam
         : 'CBSE';
+    _avatarData = widget.initial.avatarData;
   }
 
   @override
@@ -71,7 +73,7 @@ class _ProfileSetupSheetState extends State<ProfileSetupSheet> {
               children: [
                 const Expanded(
                   child: Text(
-                    'Student Profile · Class & Exam',
+                    'Student Profile',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -82,20 +84,23 @@ class _ProfileSetupSheetState extends State<ProfileSetupSheet> {
                 ),
               ],
             ),
-            const Text(
-              'Personalizes AI Topic Quizzes, Parent Reports & Group Leaderboard (no password required).',
-              style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
+            const SizedBox(height: 8),
+            AvatarPickerRow(
+              name: _nameCtrl.text,
+              avatarData: _avatarData,
+              onChanged: (next) => setState(() => _avatarData = next),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _nameCtrl,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
-                labelText: 'Student Alias / Name (Fictional)',
-                hintText: 'e.g. Riya (Sample)',
+                labelText: 'Name',
+                hintText: 'Aarav Sharma',
               ),
             ),
             const SizedBox(height: 14),
-            const Text('Select Class / Level',
+            const Text('Class / Level',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
             const SizedBox(height: 6),
             Wrap(
@@ -110,7 +115,7 @@ class _ProfileSetupSheetState extends State<ProfileSetupSheet> {
               }).toList(),
             ),
             const SizedBox(height: 14),
-            const Text('Select Board or Entrance Exam',
+            const Text('Board or Exam',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
             const SizedBox(height: 6),
             Wrap(
@@ -129,14 +134,15 @@ class _ProfileSetupSheetState extends State<ProfileSetupSheet> {
               width: double.infinity,
               child: FilledButton.icon(
                 onPressed: () {
-                  Navigator.of(context).pop(<String, String>{
+                  Navigator.of(context).pop(<String, String?>{
                     'name': _nameCtrl.text.trim(),
                     'studentClass': _selectedClass,
                     'boardOrExam': _selectedBoard,
+                    'avatarData': _avatarData,
                   });
                 },
                 icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Save Class & Exam Profile'),
+                label: const Text('Save Profile'),
               ),
             ),
           ],

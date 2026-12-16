@@ -97,6 +97,7 @@ class StudentProfile {
     this.email,
     this.role = 'Student',
     this.isLoggedIn = false,
+    this.avatarData,
   });
 
   final String name;
@@ -106,6 +107,7 @@ class StudentProfile {
   final String? email;
   final String role;
   final bool isLoggedIn;
+  final String? avatarData;
 
   StudentProfile copyWith({
     String? name,
@@ -115,6 +117,8 @@ class StudentProfile {
     String? email,
     String? role,
     bool? isLoggedIn,
+    String? avatarData,
+    bool clearAvatar = false,
   }) {
     return StudentProfile(
       name: name ?? this.name,
@@ -124,6 +128,7 @@ class StudentProfile {
       email: email ?? this.email,
       role: role ?? this.role,
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
+      avatarData: clearAvatar ? null : (avatarData ?? this.avatarData),
     );
   }
 
@@ -135,6 +140,7 @@ class StudentProfile {
         'email': email,
         'role': role,
         'isLoggedIn': isLoggedIn,
+        if (avatarData != null) 'avatarData': avatarData,
       };
 
   factory StudentProfile.fromJson(Map<String, dynamic> json) => StudentProfile(
@@ -147,6 +153,7 @@ class StudentProfile {
         email: json['email']?.toString(),
         role: json['role']?.toString() == 'Parent' ? 'Parent' : 'Student',
         isLoggedIn: json['isLoggedIn'] == true,
+        avatarData: json['avatarData']?.toString(),
       );
 }
 

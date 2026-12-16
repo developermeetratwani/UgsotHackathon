@@ -114,7 +114,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   Future<void> _openProfileSheet() async {
-    final res = await showModalBottomSheet<Map<String, String>>(
+    final res = await showModalBottomSheet<Map<String, String?>>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppTheme.surfaceDark,
@@ -125,6 +125,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       name: res['name'] ?? '',
       studentClass: res['studentClass'] ?? 'Class 10',
       boardOrExam: res['boardOrExam'] ?? 'CBSE',
+      avatarData: res['avatarData'],
     );
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

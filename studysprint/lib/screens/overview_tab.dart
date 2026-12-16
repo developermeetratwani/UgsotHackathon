@@ -182,7 +182,19 @@ class OverviewTab extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const StudySprintLogo(size: 46),
+                        Semantics(
+                          button: true,
+                          label: 'Edit profile and avatar',
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: onOpenProfile,
+                            child: UserAvatar(
+                              name: state.data.profile.name,
+                              avatarData: state.data.profile.avatarData,
+                              size: 48,
+                            ),
+                          ),
+                        ),
                         const SizedBox(width: 12),
                         Flexible(
                           child: Column(

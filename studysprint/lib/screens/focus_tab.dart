@@ -396,10 +396,11 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                         runSpacing: 6,
                         children: const [
                           'No Music',
-                          'Lofi Calm',
-                          'Deep Focus',
-                          'Rain Noise',
-                          'Binaural 40Hz',
+                          'Lofi Chords',
+                          'Soft Rain',
+                          'Forest Wind',
+                          'Deep Focus 40Hz',
+                          'White Noise',
                         ].map((track) {
                           final selected = s.soundscape == track;
                           return ChoiceChip(
@@ -409,6 +410,27 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                           );
                         }).toList(),
                       ),
+                      if (s.soundscape != 'No Music') ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.volume_up_rounded,
+                                size: 17, color: AppTheme.brandLime),
+                            Expanded(
+                              child: Slider(
+                                value: s.soundscapeVolume,
+                                min: 0.1,
+                                max: 1.0,
+                                onChanged: s.setSoundscapeVolume,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () => s.previewSoundscape('No Music'),
+                              child: const Text('Stop'),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -538,13 +560,13 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      FocusGuardPlatform.isWebPlatform
-                          ? 'For phone-wide blocking (Instagram & Shorts), install the Android app.'
-                          : 'Accessibility ${_androidAccessibility ? "On" : "Off"} · Usage ${_androidUsageAccess ? "On" : "Off"} · Overlay ${_androidOverlayAccess ? "On" : "Off"}',
-                      style: const TextStyle(fontSize: 12, color: AppTheme.mutedGray),
-                    ),
+                    if (!FocusGuardPlatform.isWebPlatform) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Accessibility ${_androidAccessibility ? "On" : "Off"} · Usage ${_androidUsageAccess ? "On" : "Off"} · Overlay ${_androidOverlayAccess ? "On" : "Off"}',
+                        style: const TextStyle(fontSize: 12, color: AppTheme.mutedGray),
+                      ),
+                    ],
                     if (FocusGuardPlatform.isWebPlatform) ...[
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
@@ -848,11 +870,6 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                           backgroundColor: AppTheme.mossyTint,
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Optional commitment goal to stay consistent all week.',
-                      style: TextStyle(fontSize: 12, color: AppTheme.mutedGray),
                     ),
                     const SizedBox(height: 10),
                     if (s.data.pledge.status == 'active') ...[

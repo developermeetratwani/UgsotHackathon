@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../core/app_theme.dart';
+import '../services/focus_guard.dart';
 import '../state/study_state.dart';
+import '../widgets/brand_logo.dart';
 
 /// Study Groups with shareable friend invite link, live study check-ins, and Group Leaderboard.
 class GroupsTab extends StatefulWidget {
@@ -154,13 +155,33 @@ class _GroupsTabState extends State<GroupsTab> {
                         children: [
                           FilledButton.icon(
                             onPressed: () {
-                              Clipboard.setData(ClipboardData(text: invite));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Copied friend invite link: $invite')),
+                              final text =
+                                  'Join my StudySprint group "${group.name}" (Code: ${group.code}): $invite';
+                              FocusGuardPlatform.shareText(
+                                text: text,
+                                title: 'Join ${group.name} on StudySprint',
+                                preferWhatsApp: true,
                               );
                             },
+                            icon: const Icon(Icons.chat_bubble_outline, size: 17),
+                            label: const Text('WhatsApp'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              final text =
+                                  'Join my StudySprint group "${group.name}" (Code: ${group.code}): $invite';
+                              final shared = await FocusGuardPlatform.shareText(
+                                text: text,
+                                title: 'Join ${group.name} on StudySprint',
+                              );
+                              if (!shared && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Copied invite link: $invite')),
+                                );
+                              }
+                            },
                             icon: const Icon(Icons.share, size: 17),
-                            label: const Text('Copy Invite Link'),
+                            label: const Text('Share'),
                           ),
                           OutlinedButton.icon(
                             onPressed: _showCreateGroupDialog,
@@ -322,18 +343,24 @@ class _GroupsTabState extends State<GroupsTab> {
                       ),
                       child: Row(
                         children: [
-                          CircleAvatar(
-                            radius: 16,
-                            backgroundColor: medalColor.withValues(alpha: 0.14),
-                            child: Text(
-                              '#$rank',
-                              style: TextStyle(
-                                color: medalColor,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
+                          isMe
+                              ? UserAvatar(
+                                  name: m.name,
+                                  avatarData: s.data.profile.avatarData,
+                                  size: 34,
+                                )
+                              : CircleAvatar(
+                                  radius: 17,
+                                  backgroundColor: medalColor.withValues(alpha: 0.14),
+                                  child: Text(
+                                    '#$rank',
+                                    style: TextStyle(
+                                      color: medalColor,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(

@@ -265,11 +265,6 @@ class _CoachTabState extends State<CoachTab> {
                     'Share Progress Link',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Create a read-only link for a mentor, friend, or parent.',
-                    style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
-                  ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
@@ -299,16 +294,43 @@ class _CoachTabState extends State<CoachTab> {
                   ),
                   if (s.shareUrl != null) ...[
                     const SizedBox(height: 10),
-                    Row(
+                    SelectableText(
+                      s.shareUrl!,
+                      style: const TextStyle(
+                        color: AppTheme.deepOrange,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: SelectableText(
-                            s.shareUrl!,
-                            style: const TextStyle(
-                              color: AppTheme.deepOrange,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        FilledButton.icon(
+                          onPressed: () {
+                            FocusGuardPlatform.shareText(
+                              text: 'Check my StudySprint study progress: ${s.shareUrl!}',
+                              title: 'StudySprint Progress',
+                              preferWhatsApp: true,
+                            );
+                          },
+                          icon: const Icon(Icons.chat_bubble_outline, size: 17),
+                          label: const Text('WhatsApp'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final shared = await FocusGuardPlatform.shareText(
+                              text: 'Check my StudySprint study progress: ${s.shareUrl!}',
+                              title: 'StudySprint Progress',
+                            );
+                            if (!shared && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Copied share link!')),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.share, size: 17),
+                          label: const Text('Share'),
                         ),
                         IconButton(
                           tooltip: 'Copy share URL',
