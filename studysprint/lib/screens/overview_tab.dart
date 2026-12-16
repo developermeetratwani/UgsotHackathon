@@ -232,24 +232,15 @@ class OverviewTab extends StatelessWidget {
                           icon: const Icon(Icons.school_outlined, size: 18),
                           label: const Text('Class / Exam'),
                         ),
-                        if (onOpenAuth != null)
+                        if (onOpenAuth != null && !state.data.profile.isLoggedIn)
                           OutlinedButton.icon(
                             onPressed: onOpenAuth,
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppTheme.crispWhite,
                               side: const BorderSide(color: AppTheme.limeBorder),
                             ),
-                            icon: Icon(
-                              state.data.profile.isLoggedIn
-                                  ? Icons.verified_user_outlined
-                                  : Icons.login,
-                              size: 18,
-                            ),
-                            label: Text(
-                              state.data.profile.isLoggedIn
-                                  ? '${state.data.profile.role} Account'
-                                  : 'Login / Sign Up',
-                            ),
+                            icon: const Icon(Icons.login, size: 18),
+                            label: const Text('Login'),
                           ),
                         if (weak != null)
                           OutlinedButton.icon(
@@ -268,24 +259,7 @@ class OverviewTab extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // F6 Smart Alerts
-              Semantics(
-                header: true,
-                child: const Text(
-                  'Smart Alerts',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                ),
-              ),
-              const SizedBox(height: 8),
-              ...alerts.map((alert) => _AlertTile(
-                    alert: alert,
-                    onAction: alert.subject != null
-                        ? () => onStartFocusForSubject(alert.subject!)
-                        : null,
-                  )),
-              const SizedBox(height: 10),
-
-              // F5 Key Totals (KPI Grid)
+              // F5 Key Totals (KPI Grid first for clean hierarchy)
               Wrap(
                 spacing: 12,
                 runSpacing: 12,
@@ -314,7 +288,7 @@ class OverviewTab extends StatelessWidget {
                     label: 'Weakest Subject',
                     value: weak?.subject ?? 'None yet',
                     subtext: weak != null
-                        ? 'Avg ${weak.avgConfidence.toStringAsFixed(1)}/5 (min ${weak.minConfidence})'
+                        ? 'Avg ${weak.avgConfidence.toStringAsFixed(1)}/5'
                         : 'Log a session',
                     icon: Icons.trending_down,
                     accent: weak != null && weak.avgConfidence < 3.0
@@ -325,13 +299,30 @@ class OverviewTab extends StatelessWidget {
                     width: cardWidth,
                     label: 'Study Streak',
                     value: '${m.streakDays} ${m.streakDays == 1 ? 'day' : 'days'}',
-                    subtext: 'Focus Integrity ${m.avgFocusIntegrity}%',
+                    subtext: 'Focus ${m.avgFocusIntegrity}%',
                     icon: Icons.local_fire_department,
                     accent: AppTheme.success,
                   ),
                 ],
               ),
               const SizedBox(height: 16),
+
+              // F6 Smart Alerts (calm minimal cards)
+              Semantics(
+                header: true,
+                child: const Text(
+                  'Smart Alerts',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+              ),
+              const SizedBox(height: 8),
+              ...alerts.map((alert) => _AlertTile(
+                    alert: alert,
+                    onAction: alert.subject != null
+                        ? () => onStartFocusForSubject(alert.subject!)
+                        : null,
+                  )),
+              const SizedBox(height: 10),
 
               // F5 Weekly Goal Progress Card
               Card(
@@ -522,31 +513,11 @@ class _AlertTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, border, fg, icon) = switch (alert.severity) {
-      AlertSeverity.critical => (
-          const Color(0xFF281214),
-          AppTheme.danger.withValues(alpha: 0.45),
-          AppTheme.danger,
-          Icons.warning_amber_rounded,
-        ),
-      AlertSeverity.warning => (
-          AppTheme.mossyTint,
-          AppTheme.limeBorder,
-          AppTheme.brandLime,
-          Icons.notifications_active_outlined,
-        ),
-      AlertSeverity.success => (
-          const Color(0xFF13260D),
-          AppTheme.brandLime.withValues(alpha: 0.45),
-          AppTheme.brandLimeBright,
-          Icons.check_circle_outline,
-        ),
-      AlertSeverity.info => (
-          const Color(0xFF231D08),
-          AppTheme.warning.withValues(alpha: 0.45),
-          AppTheme.warning,
-          Icons.lightbulb_outline,
-        ),
+    final (fg, icon) = switch (alert.severity) {
+      AlertSeverity.critical => (AppTheme.danger, Icons.warning_amber_rounded),
+      AlertSeverity.warning => (AppTheme.brandLime, Icons.notifications_active_outlined),
+      AlertSeverity.success => (AppTheme.brandLimeBright, Icons.check_circle_outline),
+      AlertSeverity.info => (AppTheme.warning, Icons.lightbulb_outline),
     };
 
     return Container(
@@ -554,14 +525,23 @@ class _AlertTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: bg,
+        color: AppTheme.cardDark,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: border),
+        border: Border.all(color: AppTheme.lineBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, color: fg, size: 22),
+          Container(
+            width: 3,
+            height: 32,
+            decoration: BoxDecoration(
+              color: fg,
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Icon(icon, color: fg, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

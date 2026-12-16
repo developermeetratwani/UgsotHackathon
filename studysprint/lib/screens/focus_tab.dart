@@ -718,12 +718,13 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                                     ],
                                   ),
                                 ),
-                                Semantics(
-                                  button: true,
-                                  label: 'Test block preview for ${app.appName}',
-                                  child: TextButton(
-                                    onPressed: () => _showBlockPreview(app),
-                                    child: const Text('Test Block'),
+                                IconButton(
+                                  tooltip: 'Preview block screen for ${app.appName}',
+                                  onPressed: () => _showBlockPreview(app),
+                                  icon: const Icon(
+                                    Icons.shield_outlined,
+                                    color: AppTheme.brandLime,
+                                    size: 20,
                                   ),
                                 ),
                               ],

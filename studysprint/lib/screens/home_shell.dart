@@ -283,7 +283,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             actions: [
               if (!isWide) ...[
                 IconButton(
-                  tooltip: 'AI Coach & Badges',
+                  tooltip: 'Log Study Session',
+                  onPressed: () => _openSessionSheet(),
+                  icon: const Icon(Icons.add_circle_outline, color: AppTheme.brandLime),
+                ),
+                IconButton(
+                  tooltip: 'Study Coach & Badges',
                   onPressed: () => setState(() => _tabIndex = 5),
                   icon: Icon(
                     _tabIndex == 5 ? Icons.auto_awesome : Icons.auto_awesome_outlined,
@@ -304,14 +309,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 onPressed: () => _openTopicQuiz(s.timerSubject, s.timerTopic),
                 icon: const Icon(Icons.quiz_outlined, color: AppTheme.crispWhite),
               ),
-              IconButton(
-                tooltip: profile.isLoggedIn ? 'Account Settings' : 'Sign In or Sign Up',
-                onPressed: () => _openAuthScreen(initialSignUp: !profile.isLoggedIn),
-                icon: Icon(
-                  profile.isLoggedIn ? Icons.verified_user : Icons.login,
-                  color: profile.isLoggedIn ? AppTheme.brandLime : AppTheme.crispWhite,
+              if (isWide || !profile.isLoggedIn)
+                IconButton(
+                  tooltip: profile.isLoggedIn ? 'Account Settings' : 'Sign In or Sign Up',
+                  onPressed: () => _openAuthScreen(initialSignUp: !profile.isLoggedIn),
+                  icon: Icon(
+                    profile.isLoggedIn ? Icons.verified_user : Icons.login,
+                    color: profile.isLoggedIn ? AppTheme.brandLime : AppTheme.crispWhite,
+                  ),
                 ),
-              ),
               const SizedBox(width: 4),
             ],
           ),
@@ -389,15 +395,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   ],
                 )
               : _buildBody(false),
-          floatingActionButton: isWide || _tabIndex == 1 || _tabIndex == 7
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: () => _openSessionSheet(),
-                  backgroundColor: AppTheme.brandLime,
-                  foregroundColor: AppTheme.ctaInk,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Log'),
-                ),
+          floatingActionButton: null,
           bottomNavigationBar: isWide
               ? null
               : NavigationBar(

@@ -101,7 +101,7 @@ class _CoachTabState extends State<CoachTab> {
                         children: [
                           Icon(Icons.auto_awesome, color: AppTheme.deepOrange),
                           Text(
-                            'Highest-ROI Next Step',
+                            'Recommended Next Session',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                           ),
                         ],
