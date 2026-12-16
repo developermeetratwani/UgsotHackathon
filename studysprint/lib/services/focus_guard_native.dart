@@ -114,14 +114,34 @@ class FocusGuardPlatform {
 
   static Future<bool> promptPwaInstall() async => false;
 
-  static void openRazorpayCheckout({
+  static Future<void> openRazorpayCheckout({
     required String keyId,
     required String orderId,
     required int amountPaise,
     required String description,
     required void Function(String paymentId, String signature) onSuccess,
     required void Function(String error) onError,
-  }) {
-    onError('Use Sandbox Checkout on native/desktop build.');
+  }) async {
+    try {
+      final res = await _channel.invokeMapMethod<String, dynamic>(
+        'openRazorpayCheckout',
+        <String, dynamic>{
+          'keyId': keyId,
+          'orderId': orderId,
+          'amountPaise': amountPaise,
+          'description': description,
+        },
+      );
+      if (res != null && res['ok'] == true) {
+        onSuccess(
+          res['paymentId']?.toString() ?? '',
+          res['signature']?.toString() ?? '',
+        );
+      } else {
+        onError(res?['error']?.toString() ?? 'Checkout closed');
+      }
+    } catch (_) {
+      onError('Native Razorpay checkout unavailable — using Test Sandbox.');
+    }
   }
 }

@@ -42,9 +42,8 @@ class _ParentTabState extends State<ParentTab> {
 
     if (order.mode == 'razorpay_test' &&
         order.keyId != null &&
-        order.orderId != null &&
-        FocusGuardPlatform.isWebPlatform) {
-      FocusGuardPlatform.openRazorpayCheckout(
+        order.orderId != null) {
+      await FocusGuardPlatform.openRazorpayCheckout(
         keyId: order.keyId!,
         orderId: order.orderId!,
         amountPaise: order.amountPaise,
@@ -63,8 +62,15 @@ class _ParentTabState extends State<ParentTab> {
             );
           }
         },
-        onError: (_) async {
+        onError: (msg) async {
+          if (!mounted) return;
           setState(() => _payBusy = false);
+          if (msg == 'CANCELLED') {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Payment cancelled.')),
+            );
+            return;
+          }
           await _showSandboxConfirm(amountInr, order.orderId ?? 'order_parent_test');
         },
       );

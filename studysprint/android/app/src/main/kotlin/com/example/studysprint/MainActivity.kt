@@ -19,6 +19,8 @@ import io.flutter.plugin.common.MethodChannel
  */
 class MainActivity : FlutterActivity() {
     private val channelName = "studysprint/app_blocker"
+    private val razorpayRequestCode = 9421
+    private var pendingRazorpayResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -121,9 +123,68 @@ class MainActivity : FlutterActivity() {
                         }
                         result.success(active && expanded.isNotEmpty() && (accGranted || usageGranted))
                     }
+                    "openRazorpayCheckout" -> {
+                        if (pendingRazorpayResult != null) {
+                            result.success(mapOf("ok" to false, "error" to "Checkout already open"))
+                            return@setMethodCallHandler
+                        }
+                        pendingRazorpayResult = result
+                        val intent = Intent(this, RazorpayCheckoutActivity::class.java).apply {
+                            putExtra(
+                                RazorpayCheckoutActivity.EXTRA_KEY_ID,
+                                call.argument<String>("keyId") ?: "",
+                            )
+                            putExtra(
+                                RazorpayCheckoutActivity.EXTRA_ORDER_ID,
+                                call.argument<String>("orderId") ?: "",
+                            )
+                            putExtra(
+                                RazorpayCheckoutActivity.EXTRA_AMOUNT_PAISE,
+                                call.argument<Int>("amountPaise") ?: 10000,
+                            )
+                            putExtra(
+                                RazorpayCheckoutActivity.EXTRA_DESCRIPTION,
+                                call.argument<String>("description") ?: "StudySprint",
+                            )
+                        }
+                        try {
+                            startActivityForResult(intent, razorpayRequestCode)
+                        } catch (t: Throwable) {
+                            pendingRazorpayResult = null
+                            result.success(
+                                mapOf(
+                                    "ok" to false,
+                                    "error" to (t.message ?: "Unable to launch Razorpay Checkout"),
+                                ),
+                            )
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == razorpayRequestCode && pendingRazorpayResult != null) {
+            val cb = pendingRazorpayResult
+            pendingRazorpayResult = null
+            if (resultCode == RESULT_OK && data != null) {
+                cb?.success(
+                    mapOf(
+                        "ok" to true,
+                        "paymentId" to (data.getStringExtra(RazorpayCheckoutActivity.RESULT_PAYMENT_ID) ?: ""),
+                        "signature" to (data.getStringExtra(RazorpayCheckoutActivity.RESULT_SIGNATURE) ?: ""),
+                    ),
+                )
+            } else {
+                val cancelled = data?.getBooleanExtra(RazorpayCheckoutActivity.RESULT_CANCELLED, false) ?: true
+                val err = data?.getStringExtra(RazorpayCheckoutActivity.RESULT_ERROR)
+                    ?: if (cancelled) "CANCELLED" else "Payment not completed"
+                cb?.success(mapOf("ok" to false, "error" to err))
+            }
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun hasUsageStatsPermission(): Boolean {

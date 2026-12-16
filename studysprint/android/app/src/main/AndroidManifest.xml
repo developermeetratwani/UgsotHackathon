@@ -31,6 +31,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity
+            android:name=".RazorpayCheckoutActivity"
+            android:exported="false"
+            android:theme="@style/NormalTheme" />
         <service
             android:name=".FocusShieldService"
             android:exported="false"

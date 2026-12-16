@@ -167,9 +167,8 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
 
     if (order.mode == 'razorpay_test' &&
         order.keyId != null &&
-        order.orderId != null &&
-        FocusGuardPlatform.isWebPlatform) {
-      FocusGuardPlatform.openRazorpayCheckout(
+        order.orderId != null) {
+      await FocusGuardPlatform.openRazorpayCheckout(
         keyId: order.keyId!,
         orderId: order.orderId!,
         amountPaise: order.amountPaise,
@@ -190,8 +189,14 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
           }
         },
         onError: (msg) async {
-          // Clean fallback to Sandbox Test Confirmation dialog
+          if (!mounted) return;
           setState(() => _pledgeBusy = false);
+          if (msg == 'CANCELLED') {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Payment cancelled.')),
+            );
+            return;
+          }
           await _showSandboxPledgeConfirm(amountInr, goalText, order.orderId ?? 'order_sandbox');
         },
       );

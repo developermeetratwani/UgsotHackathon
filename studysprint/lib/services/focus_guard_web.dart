@@ -193,20 +193,32 @@ class FocusGuardPlatform {
     }
   }
 
-  static void openRazorpayCheckout({
+  static Future<void> openRazorpayCheckout({
     required String keyId,
     required String orderId,
     required int amountPaise,
     required String description,
     required void Function(String paymentId, String signature) onSuccess,
     required void Function(String error) onError,
-  }) {
+  }) async {
     try {
-      final ctor = web.window.getProperty('Razorpay'.toJS);
+      var ctor = web.window.getProperty('Razorpay'.toJS);
+      if (ctor.isUndefinedOrNull) {
+        // Attempt lazy script load in case mobile network delayed checkout.js
+        final script = web.document.createElement('script') as web.HTMLScriptElement;
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        web.document.head?.appendChild(script);
+        for (var i = 0; i < 20; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 150));
+          ctor = web.window.getProperty('Razorpay'.toJS);
+          if (!ctor.isUndefinedOrNull) break;
+        }
+      }
       if (ctor.isUndefinedOrNull) {
         onError('Razorpay checkout script unavailable — using built-in Test Sandbox.');
         return;
       }
+      var settled = false;
       final options = <String, Object?>{
         'key': keyId,
         'amount': amountPaise,
@@ -215,7 +227,17 @@ class FocusGuardPlatform {
         'description': description,
         'order_id': orderId,
         'theme': <String, String>{'color': '#83D65C'},
+        'modal': <String, Object?>{
+          'ondismiss': (() {
+            if (!settled) {
+              settled = true;
+              onError('CANCELLED');
+            }
+          }).toJS,
+        },
         'handler': ((JSObject response) {
+          if (settled) return;
+          settled = true;
           final payId = response.getProperty('razorpay_payment_id'.toJS).dartify()?.toString() ?? '';
           final sig = response.getProperty('razorpay_signature'.toJS).dartify()?.toString() ?? '';
           onSuccess(payId, sig);
@@ -223,6 +245,15 @@ class FocusGuardPlatform {
       }.jsify() as JSObject;
 
       final instance = (ctor as JSFunction).callAsConstructor<JSObject>(options);
+      instance.callMethod(
+        'on'.toJS,
+        'payment.failed'.toJS,
+        ((JSObject resp) {
+          if (settled) return;
+          settled = true;
+          onError('Payment failed');
+        }).toJS,
+      );
       instance.callMethod('open'.toJS);
     } catch (e) {
       onError('Could not open Razorpay modal: $e');

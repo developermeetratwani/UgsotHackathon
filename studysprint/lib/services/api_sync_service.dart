@@ -72,7 +72,7 @@ class ApiSyncService {
       }
       return origin;
     }
-    return 'http://localhost:4000';
+    return 'https://studysprint.developermeetratwani.workers.dev';
   }
 
   Map<String, String> _headers(String workspaceId) => <String, String>{
