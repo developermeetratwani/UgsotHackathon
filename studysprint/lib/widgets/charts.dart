@@ -419,14 +419,14 @@ class _LineChartPainter extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppTheme.regainLime.withValues(alpha: 0.25),
+              AppTheme.brandLime.withValues(alpha: 0.25),
               Colors.transparent,
             ],
           ).createShader(Rect.fromLTWH(sidePad, topPad, usableW, usableH)),
       );
 
       final linePaint = Paint()
-        ..color = AppTheme.regainLime
+        ..color = AppTheme.brandLime
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
@@ -436,7 +436,7 @@ class _LineChartPainter extends CustomPainter {
 
     final dotFill = Paint()..color = AppTheme.canvasBlack;
     final dotStroke = Paint()
-      ..color = AppTheme.regainLime
+      ..color = AppTheme.brandLime
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.6;
 
@@ -450,7 +450,7 @@ class _LineChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _LineChartPainter oldDelegate) => oldDelegate.values != values;
 }
 
-/// Circular progress ring painter for Regain-style Focus Timer.
+/// Circular progress ring painter for StudySprint Focus Timer.
 class PomodoroRingPainter extends CustomPainter {
   PomodoroRingPainter({required this.progress, required this.active});
 
@@ -464,7 +464,7 @@ class PomodoroRingPainter extends CustomPainter {
 
     if (active) {
       final glowPaint = Paint()
-        ..color = AppTheme.regainLime.withValues(alpha: 0.16)
+        ..color = AppTheme.brandLime.withValues(alpha: 0.16)
         ..style = PaintingStyle.stroke
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12)
         ..strokeWidth = 18;
@@ -481,7 +481,7 @@ class PomodoroRingPainter extends CustomPainter {
       ..shader = const SweepGradient(
         startAngle: -math.pi / 2,
         endAngle: 1.5 * math.pi,
-        colors: [AppTheme.regainLime, AppTheme.crispWhite, AppTheme.regainLime],
+        colors: [AppTheme.brandLime, AppTheme.crispWhite, AppTheme.brandLime],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round

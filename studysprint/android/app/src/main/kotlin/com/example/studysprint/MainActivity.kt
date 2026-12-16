@@ -13,7 +13,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Native Android MethodChannel bridge for Regain-style Focus Shield.
+ * Native Android MethodChannel bridge for StudySprint Focus Shield.
  * Persists comma-separated package rules cleanly for FocusAccessibilityService
  * and optionally starts FocusShieldService as a backup foreground monitor.
  */

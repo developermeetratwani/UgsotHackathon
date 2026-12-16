@@ -159,7 +159,7 @@ class _ParentTabState extends State<ParentTab> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: portal.passActive ? AppTheme.regainLime : AppTheme.crispWhite,
+                        color: portal.passActive ? AppTheme.brandLime : AppTheme.crispWhite,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -175,8 +175,8 @@ class _ParentTabState extends State<ParentTab> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Monitoring: ${p.name} · ${p.studentClass} · ${p.boardOrExam}',
-                  style: const TextStyle(color: AppTheme.regainLime, fontSize: 13.5, fontWeight: FontWeight.w600),
+                  '${p.name} · ${p.studentClass} · ${p.boardOrExam}',
+                  style: const TextStyle(color: AppTheme.brandLime, fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -210,7 +210,7 @@ class _ParentTabState extends State<ParentTab> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Razorpay Test Mode integration: unlock full Topic Quiz scorecards, weekly Parent Reward Rules, and downloadable progress summaries. No real charge.',
+                      'Unlock topic test scorecards, weekly reward goals, and shareable summaries.',
                       style: TextStyle(fontSize: 12.5, color: AppTheme.mutedInk),
                     ),
                     const SizedBox(height: 12),

@@ -29,7 +29,7 @@ class StudyState extends ChangeNotifier {
   String _workspaceId = '';
   String _apiBaseUrl = '';
 
-  // Pomodoro & Regain Focus Shield runtime state
+  // Pomodoro & Focus Shield runtime state
   Timer? _ticker;
   int _selectedMinutes = 25;
   int _remainingSeconds = 25 * 60;
@@ -278,7 +278,7 @@ class StudyState extends ChangeNotifier {
     ));
   }
 
-  // Regain-style App Blocker Rules
+  // App Blocker Rules
   bool get _shieldShouldBeActive => (_timerRunning && _focusLockEnabled) || _data.alwaysShieldApps;
 
   Future<void> _syncActiveShieldState() async {
@@ -376,7 +376,7 @@ class StudyState extends ChangeNotifier {
     await _commit(_data.copyWith(mindDump: next));
   }
 
-  // Pomodoro Timer & Regain Shield Orchestration
+  // Pomodoro Timer & Focus Shield Orchestration
   void setSoundscape(String track) {
     _soundscape = track;
     if (_timerRunning) {

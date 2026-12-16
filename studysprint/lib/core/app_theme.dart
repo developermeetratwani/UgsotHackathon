@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Regain Buddy visual tokens & high-contrast WCAG 2.1 AA dark theme.
-/// Inspired by Regain's serene nocturnal aurora + forest-lime focus palette:
-/// #050505 canvas, #171817/#111111 glass charcoal cards, #83D65C lime accent,
-/// #113601 deep forest aurora glow, and #FCFFFA crisp off-white typography.
+/// StudySprint dark forest & lime high-contrast WCAG 2.1 AA theme.
 class AppTheme {
   AppTheme._();
 
-  // Primary Regain Palette
   static const Color canvasBlack = Color(0xFF050505);
   static const Color cardDark = Color(0xFF111111);
   static const Color surfaceDark = Color(0xFF171817);
@@ -15,8 +11,8 @@ class AppTheme {
   static const Color surfaceHigher = Color(0xFF2C2E2B);
   static const Color forestDark = Color(0xFF113601);
   static const Color mossyTint = Color(0xFF162312);
-  static const Color regainLime = Color(0xFF83D65C);
-  static const Color regainLimeBright = Color(0xFFA3E882);
+  static const Color brandLime = Color(0xFF83D65C);
+  static const Color brandLimeBright = Color(0xFFA3E882);
   static const Color crispWhite = Color(0xFFFCFFFA);
   static const Color ctaInk = Color(0xFF0D0D0D);
   static const Color mutedGray = Color(0xFFA1A69F); // >= 6.7:1 on #171817
@@ -24,9 +20,9 @@ class AppTheme {
   static const Color limeBorder = Color(0xFF335B22);
   static const Color starGold = Color(0xFFFCBB00);
 
-  // Semantic aliases kept compatible across existing modules so every surface shifts cleanly
-  static const Color primaryOrange = regainLime;
-  static const Color deepOrange = regainLime;
+  // Semantic aliases kept consistent across widgets
+  static const Color primaryOrange = brandLime;
+  static const Color deepOrange = brandLime;
   static const Color heroDarkOrange = forestDark;
   static const Color softPeach = mossyTint;
   static const Color warmBorder = limeBorder;
@@ -36,18 +32,18 @@ class AppTheme {
   static const Color ink = crispWhite;
   static const Color mutedInk = mutedGray;
 
-  // High-contrast dark-mode semantic feedback tokens (>= 7:1 on #171817 & #111111)
+  // High-contrast semantic status tokens (>= 7:1 on #171817 & #111111)
   static const Color success = Color(0xFF83D65C);
   static const Color warning = Color(0xFFFCBB00);
   static const Color danger = Color(0xFFFF7B7B);
 
   static ThemeData buildTheme() {
     const scheme = ColorScheme.dark(
-      primary: regainLime,
+      primary: brandLime,
       onPrimary: ctaInk,
       primaryContainer: mossyTint,
-      onPrimaryContainer: regainLimeBright,
-      secondary: regainLimeBright,
+      onPrimaryContainer: brandLimeBright,
+      secondary: brandLimeBright,
       onSecondary: ctaInk,
       secondaryContainer: surfaceHigh,
       onSecondaryContainer: crispWhite,
@@ -112,7 +108,7 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: regainLime,
+          backgroundColor: brandLime,
           foregroundColor: ctaInk,
           disabledBackgroundColor: surfaceHigher,
           disabledForegroundColor: mutedGray,
@@ -137,7 +133,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: regainLime,
+          foregroundColor: brandLime,
           minimumSize: const Size(44, 44),
         ),
       ),
@@ -163,7 +159,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: regainLime, width: 1.8),
+          borderSide: const BorderSide(color: brandLime, width: 1.8),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -179,21 +175,21 @@ class AppTheme {
           return TextStyle(
             fontSize: 12,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? regainLime : mutedGray,
+            color: selected ? brandLime : mutedGray,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
-          return IconThemeData(color: selected ? regainLime : mutedGray);
+          return IconThemeData(color: selected ? brandLime : mutedGray);
         }),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: cardDark,
         indicatorColor: mossyTint,
-        selectedIconTheme: const IconThemeData(color: regainLime),
+        selectedIconTheme: const IconThemeData(color: brandLime),
         unselectedIconTheme: const IconThemeData(color: mutedGray),
         selectedLabelTextStyle: const TextStyle(
-          color: regainLime,
+          color: brandLime,
           fontWeight: FontWeight.w700,
           fontSize: 12,
         ),
@@ -206,9 +202,9 @@ class AppTheme {
       chipTheme: base.chipTheme.copyWith(
         backgroundColor: surfaceDark,
         selectedColor: mossyTint,
-        checkmarkColor: regainLime,
+        checkmarkColor: brandLime,
         labelStyle: const TextStyle(color: crispWhite, fontWeight: FontWeight.w600),
-        secondaryLabelStyle: const TextStyle(color: regainLime, fontWeight: FontWeight.w700),
+        secondaryLabelStyle: const TextStyle(color: brandLime, fontWeight: FontWeight.w700),
         side: const BorderSide(color: lineBorder),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
@@ -227,7 +223,7 @@ class AppTheme {
           (states) => states.contains(WidgetState.selected) ? ctaInk : mutedGray,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? regainLime : surfaceHigher,
+          (states) => states.contains(WidgetState.selected) ? brandLime : surfaceHigher,
         ),
         trackOutlineColor: WidgetStateProperty.all(lineBorder),
       ),

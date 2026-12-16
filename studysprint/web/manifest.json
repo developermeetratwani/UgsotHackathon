@@ -7,7 +7,7 @@
     "display": "standalone",
     "background_color": "#050505",
     "theme_color": "#83D65C",
-    "description": "Smart student study planner with Pomodoro Focus Lock, Regain-style distraction shield, Topic Quizzes, Groups, and Parent Portal.",
+    "description": "Smart student study planner with Pomodoro Focus Lock, distraction shield, Topic Quizzes, Groups, and Parent Portal.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

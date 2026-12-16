@@ -1,4 +1,4 @@
-/// Consolidated domain models for StudySprint + Regain Focus Shield +
+/// Domain models for StudySprint + Focus Shield +
 /// Student Profile (Class/Board), Topic Quizzes, Study Groups, and Parent Portal.
 class StudySession {
   const StudySession({

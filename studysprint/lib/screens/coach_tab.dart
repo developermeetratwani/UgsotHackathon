@@ -140,23 +140,9 @@ class _CoachTabState extends State<CoachTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      const Text(
-                        'Ask StudySprint AI Coach',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                      ),
-                      Chip(
-                        label: Text(
-                          s.aiCoachSource == 'groq' ? 'Groq Llama Live' : 'Local Coach Engine',
-                        ),
-                        backgroundColor: AppTheme.softPeach,
-                      ),
-                    ],
+                  const Text(
+                    'Ask StudySprint AI Coach',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 10),
                   TextField(
@@ -268,7 +254,7 @@ class _CoachTabState extends State<CoachTab> {
           ),
           const SizedBox(height: 14),
 
-          // 4. Read-Only Buddy / Mentor Share Link
+          // 4. Read-Only Share Link
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -276,12 +262,12 @@ class _CoachTabState extends State<CoachTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Read-Only Mentor / Buddy Share Link',
+                    'Share Progress Link',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Creates an anonymous read-only snapshot on the backend (sample alias only).',
+                    'Create a read-only link for a mentor, friend, or parent.',
                     style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
                   ),
                   const SizedBox(height: 10),
@@ -290,7 +276,7 @@ class _CoachTabState extends State<CoachTab> {
                       Expanded(
                         child: TextField(
                           controller: _aliasCtrl,
-                          decoration: const InputDecoration(labelText: 'Display Alias (Fictional)'),
+                          decoration: const InputDecoration(labelText: 'Display Name'),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -302,7 +288,7 @@ class _CoachTabState extends State<CoachTab> {
                                 if (url == null && context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('Start backend server to generate share URLs.'),
+                                      content: Text('Could not generate link right now.'),
                                     ),
                                   );
                                 }
@@ -329,7 +315,7 @@ class _CoachTabState extends State<CoachTab> {
                           onPressed: () {
                             Clipboard.setData(ClipboardData(text: s.shareUrl!));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Copied read-only share link!')),
+                              const SnackBar(content: Text('Copied share link!')),
                             );
                           },
                           icon: const Icon(Icons.copy),
@@ -343,7 +329,7 @@ class _CoachTabState extends State<CoachTab> {
           ),
           const SizedBox(height: 14),
 
-          // 5. Backend Connection, Workspace & Demo Data Controls
+          // 5. App Data & Controls
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -351,56 +337,10 @@ class _CoachTabState extends State<CoachTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Backend Sync & Demo Controls',
+                    'App Controls',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Status: ${s.backendOnline ? "Connected" : "Offline Browser Mode"} · Engine: ${s.storageEngine}',
-                    style: const TextStyle(fontSize: 12, color: AppTheme.mutedInk),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SelectableText(
-                          'Workspace ID: ${s.workspaceId}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.deepOrange,
-                          ),
-                        ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () {
-                          Clipboard.setData(ClipboardData(text: s.workspaceId));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Copied Workspace ID: ${s.workspaceId}')),
-                          );
-                        },
-                        icon: const Icon(Icons.copy, size: 16),
-                        label: const Text('Copy ID'),
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _apiCtrl,
-                          decoration: const InputDecoration(labelText: 'Backend API Base URL'),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      OutlinedButton(
-                        onPressed: () => s.setCustomApiUrl(_apiCtrl.text),
-                        child: const Text('Reconnect'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
                   Wrap(
                     spacing: 10,
                     runSpacing: 8,
@@ -412,12 +352,9 @@ class _CoachTabState extends State<CoachTab> {
                             await showDialog<void>(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                title: const Text('Install StudySprint on Phone'),
+                                title: const Text('Install StudySprint'),
                                 content: const Text(
-                                  'Browsers only enable direct "Install App" on HTTPS or http://localhost.\n\n'
-                                  '• On Android (LAN IP): Tap Chrome ⋮ menu → "Add to Home screen" (or connect USB + run "adb reverse tcp:4000 tcp:4000" and open http://localhost:4000 for full PWA install).\n'
-                                  '• On iPhone Safari: Tap Share (↑) → "Add to Home Screen".\n'
-                                  '• Native Android Blocker APK: Run "flutter build apk --release".',
+                                  'Tap your browser menu and choose "Add to Home Screen", or download the Android app.',
                                 ),
                                 actions: [
                                   FilledButton(
@@ -435,7 +372,7 @@ class _CoachTabState extends State<CoachTab> {
                       OutlinedButton.icon(
                         onPressed: () => _confirmAction(
                           title: 'Reset to Sample Data?',
-                          body: 'Restores Riya’s fictional sample sessions, syllabus, and exams.',
+                          body: 'Restores the default sample study sessions, syllabus, and exams.',
                           onConfirm: s.resetToSampleData,
                         ),
                         icon: const Icon(Icons.restore),
@@ -445,7 +382,7 @@ class _CoachTabState extends State<CoachTab> {
                         style: OutlinedButton.styleFrom(foregroundColor: AppTheme.danger),
                         onPressed: () => _confirmAction(
                           title: 'Clear All Study Data?',
-                          body: 'Removes all saved sessions, syllabus items, and exams from this browser.',
+                          body: 'Removes all saved sessions, syllabus items, and exams from this device.',
                           onConfirm: s.clearAllData,
                         ),
                         icon: const Icon(Icons.delete_sweep),
@@ -453,18 +390,6 @@ class _CoachTabState extends State<CoachTab> {
                       ),
                     ],
                   ),
-                  if (s.apiLogs.isNotEmpty) ...[
-                    const Divider(height: 22),
-                    const Text(
-                      'Recent Backend API Calls',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-                    ),
-                    const SizedBox(height: 6),
-                    ...s.apiLogs.take(6).map((log) => Text(
-                          '[${log.timestamp}] ${log.method} ${log.path} → ${log.statusCode} (${log.note})',
-                          style: const TextStyle(fontFamily: 'monospace', fontSize: 11.5),
-                        )),
-                  ],
                 ],
               ),
             ),

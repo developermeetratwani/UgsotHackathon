@@ -253,10 +253,10 @@ class _SessionEditorSheetState extends State<SessionEditorSheet> {
                             height: 48,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: active ? AppTheme.regainLime : AppTheme.mossyTint,
+                              color: active ? AppTheme.brandLime : AppTheme.mossyTint,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: active ? AppTheme.regainLime : AppTheme.limeBorder,
+                                color: active ? AppTheme.brandLime : AppTheme.limeBorder,
                               ),
                             ),
                             child: Text(

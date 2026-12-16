@@ -255,7 +255,7 @@ class AnalyticsEngine {
       ),
       MasteryBadge(
         id: 'deep_focus',
-        title: 'Regain Focus Guard',
+        title: 'Deep Focus Guard',
         subtitle: 'Zero-distraction sprint completed',
         unlocked: sorted.any((s) => s.distractionCount == 0 && s.focusIntegrity == 100),
       ),
@@ -498,7 +498,7 @@ class AnalyticsEngine {
       tips.add(
           'Your average Focus Integrity is ${metrics.avgFocusIntegrity}%. Enable Focus Lock in the Timer tab to block distractions.');
     } else {
-      tips.add('Focus Integrity is strong (${metrics.avgFocusIntegrity}%). Keep Regain Shield active during deep work.');
+      tips.add('Focus Integrity is strong (${metrics.avgFocusIntegrity}%). Keep Focus Shield active during deep work.');
     }
 
     return CoachPlan(

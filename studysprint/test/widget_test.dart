@@ -150,7 +150,7 @@ void main() {
 
       await tester.tap(find.text('Focus'));
       await tester.pumpAndSettle();
-      expect(find.text('Regain App & Shorts Shield'), findsOneWidget);
+      expect(find.text('Focus & App Shield'), findsOneWidget);
 
       await tester.tap(find.text('History'));
       await tester.pumpAndSettle();

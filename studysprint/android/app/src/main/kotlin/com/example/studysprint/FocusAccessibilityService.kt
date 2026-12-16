@@ -87,7 +87,7 @@ class FocusAccessibilityService : AccessibilityService() {
         }
 
         val badge = TextView(this).apply {
-            text = "MINDFUL PAUSE · STRICT MODE"
+            text = "STUDYSPRINT FOCUS SHIELD"
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#83D65C"))

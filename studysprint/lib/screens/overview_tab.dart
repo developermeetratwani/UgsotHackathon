@@ -6,8 +6,8 @@ import '../core/validators.dart';
 import '../services/analytics_engine.dart';
 import '../services/focus_guard.dart';
 import '../state/study_state.dart';
+import '../widgets/brand_logo.dart';
 import '../widgets/charts.dart';
-import '../widgets/rega_mascot.dart';
 
 class OverviewTab extends StatelessWidget {
   const OverviewTab({
@@ -115,45 +115,22 @@ class OverviewTab extends StatelessWidget {
               if (!state.data.profile.isLoggedIn && (onOpenAuth != null || onOpenAuthMode != null)) ...[
                 Card(
                   margin: EdgeInsets.zero,
-                  color: AppTheme.softPeach,
+                  color: AppTheme.cardDark,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: const BorderSide(color: AppTheme.warmBorder),
+                    side: const BorderSide(color: AppTheme.lineBorder),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     child: Wrap(
-                      spacing: 12,
-                      runSpacing: 10,
+                      spacing: 10,
+                      runSpacing: 8,
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: (constraints.maxWidth - 64).clamp(200.0, 520.0),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.person_pin_outlined, color: AppTheme.deepOrange),
-                              SizedBox(width: 8),
-                              Flexible(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Guest Demo Mode · Zero Login Wall',
-                                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-                                    ),
-                                    Text(
-                                      'Sign In or Sign Up to save your Class, Board/Exam & cloud progress.',
-                                      style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+                        const Text(
+                          'Demo mode · Sign in to save your progress',
+                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                         ),
                         Wrap(
                           spacing: 8,
@@ -183,7 +160,7 @@ class OverviewTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
               ],
-              // Action Hero Header (Regain Aurora Dark Green + Lime)
+              // Weekly Study Hero
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
@@ -193,7 +170,7 @@ class OverviewTab extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: AppTheme.limeBorder),
                 ),
                 child: Wrap(
@@ -205,7 +182,7 @@ class OverviewTab extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const RegaMascot(pose: RegaPose.hero, size: 54),
+                        const StudySprintLogo(size: 46),
                         const SizedBox(width: 12),
                         Flexible(
                           child: Column(
@@ -219,21 +196,13 @@ class OverviewTab extends StatelessWidget {
                                   fontWeight: FontWeight.w900,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 3),
                               Text(
                                 '${state.data.profile.name} · ${state.data.profile.studentClass} · ${state.data.profile.boardOrExam}',
                                 style: const TextStyle(
-                                  color: AppTheme.regainLime,
+                                  color: AppTheme.brandLime,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 13,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Last 7 days: ${StudyDateUtils.formatHours(m.last7DaysHours)}h of ${StudyDateUtils.formatHours(m.goalHours)}h · Quiz Avg ${m.avgQuizPercent}% · ${state.data.blocksTriggeredToday} blocks today',
-                                style: const TextStyle(
-                                  color: AppTheme.crispWhite,
-                                  fontSize: 12.5,
                                 ),
                               ),
                             ],
@@ -286,7 +255,7 @@ class OverviewTab extends StatelessWidget {
                           OutlinedButton.icon(
                             onPressed: () => onTakeQuiz(weak.subject, weak.subject),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppTheme.regainLime,
+                              foregroundColor: AppTheme.brandLime,
                               side: const BorderSide(color: AppTheme.limeBorder),
                             ),
                             icon: const Icon(Icons.quiz_outlined, size: 18),
@@ -563,13 +532,13 @@ class _AlertTile extends StatelessWidget {
       AlertSeverity.warning => (
           AppTheme.mossyTint,
           AppTheme.limeBorder,
-          AppTheme.regainLime,
+          AppTheme.brandLime,
           Icons.notifications_active_outlined,
         ),
       AlertSeverity.success => (
           const Color(0xFF13260D),
-          AppTheme.regainLime.withValues(alpha: 0.45),
-          AppTheme.regainLimeBright,
+          AppTheme.brandLime.withValues(alpha: 0.45),
+          AppTheme.brandLimeBright,
           Icons.check_circle_outline,
         ),
       AlertSeverity.info => (

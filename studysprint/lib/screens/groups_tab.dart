@@ -178,7 +178,7 @@ class _GroupsTabState extends State<GroupsTab> {
                       value: groupPct,
                       minHeight: 10,
                       backgroundColor: AppTheme.surfaceHigh,
-                      color: AppTheme.regainLime,
+                      color: AppTheme.brandLime,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -222,7 +222,7 @@ class _GroupsTabState extends State<GroupsTab> {
           ),
           const SizedBox(height: 14),
 
-          // 2. Live Regain Study Room Podium & Leaderboard
+          // 2. Live Study Room Podium & Leaderboard
           Card(
             color: AppTheme.surfaceDark,
             shape: RoundedRectangleBorder(
@@ -243,7 +243,7 @@ class _GroupsTabState extends State<GroupsTab> {
                       const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.leaderboard, color: AppTheme.regainLime),
+                          Icon(Icons.leaderboard, color: AppTheme.brandLime),
                           SizedBox(width: 8),
                           Text(
                             'Group Leaderboard',
@@ -266,16 +266,16 @@ class _GroupsTabState extends State<GroupsTab> {
                               height: 7,
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppTheme.regainLime,
+                                color: AppTheme.brandLime,
                               ),
                             ),
                             const SizedBox(width: 6),
                             Text(
-                              '${ranked.where((m) => m.isFocusingNow).length} focusing live',
+                              '${ranked.where((m) => m.isFocusingNow).length} studying now',
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
-                                color: AppTheme.regainLime,
+                                color: AppTheme.brandLime,
                               ),
                             ),
                           ],
@@ -284,13 +284,13 @@ class _GroupsTabState extends State<GroupsTab> {
                       TextButton.icon(
                         onPressed: s.syncMeToGroup,
                         icon: const Icon(Icons.sync, size: 17),
-                        label: const Text('Sync My Stats'),
+                        label: const Text('Update Rank'),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Score = Study Minutes + (Quiz Avg × 2) + (Streak × 15)',
+                    'Ranked by study time, quiz score & daily streak',
                     style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
                   ),
                   if (ranked.isNotEmpty) ...[
@@ -307,7 +307,7 @@ class _GroupsTabState extends State<GroupsTab> {
                         : rank == 2
                             ? AppTheme.crispWhite
                             : rank == 3
-                                ? AppTheme.regainLime
+                                ? AppTheme.brandLime
                                 : AppTheme.mutedInk;
 
                     return Container(
@@ -488,7 +488,7 @@ class _StudyRoomPodium extends StatelessWidget {
               color: isFirst ? AppTheme.mossyTint : AppTheme.cardDark,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isFirst ? AppTheme.regainLime : AppTheme.lineBorder,
+                color: isFirst ? AppTheme.brandLime : AppTheme.lineBorder,
               ),
             ),
             child: Column(
@@ -498,7 +498,7 @@ class _StudyRoomPodium extends StatelessWidget {
                       size: 16, color: AppTheme.starGold),
                 CircleAvatar(
                   radius: isFirst ? 20 : 17,
-                  backgroundColor: isFirst ? AppTheme.regainLime : AppTheme.surfaceHigh,
+                  backgroundColor: isFirst ? AppTheme.brandLime : AppTheme.surfaceHigh,
                   child: Text(
                     initial,
                     style: TextStyle(
@@ -517,7 +517,7 @@ class _StudyRoomPodium extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: isFirst ? AppTheme.regainLime : AppTheme.surfaceHigh,
+                    color: isFirst ? AppTheme.brandLime : AppTheme.surfaceHigh,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -525,7 +525,7 @@ class _StudyRoomPodium extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w800,
-                      color: isFirst ? AppTheme.ctaInk : AppTheme.regainLime,
+                      color: isFirst ? AppTheme.ctaInk : AppTheme.brandLime,
                     ),
                   ),
                 ),

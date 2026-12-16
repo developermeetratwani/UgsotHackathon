@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../core/app_theme.dart';
 import '../models/study_models.dart';
 import '../services/focus_guard.dart';
 import '../state/study_state.dart';
+import '../widgets/brand_logo.dart';
 import '../widgets/charts.dart';
-import '../widgets/rega_mascot.dart';
 
-/// Regain-inspired Focus Timer, App/Shorts Shield, Mind Dump, and Razorpay Test Pledge.
+/// Focus Timer, App Shield, Soundscapes, Mind Dump, and Focus Pledge.
 class FocusTab extends StatefulWidget {
   const FocusTab({super.key, required this.state});
 
@@ -83,7 +82,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
     return '$m:$s';
   }
 
-  Future<void> _showRegainBlockPreview(BlockedAppRule app) async {
+  Future<void> _showBlockPreview(BlockedAppRule app) async {
     await widget.state.simulateBlockedAttempt(app.id);
     if (!mounted) return;
     await showDialog<void>(
@@ -91,14 +90,14 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
       barrierDismissible: false,
       builder: (ctx) => Dialog.fullscreen(
         backgroundColor: AppTheme.canvasBlack,
-        child: AuroraMountainBackdrop(
+        child: FocusBackdrop(
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const RegaMascot(pose: RegaPose.shielding, size: 92),
+                  const StudySprintLogo(size: 72),
                   const SizedBox(height: 18),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -108,9 +107,9 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                       border: Border.all(color: AppTheme.limeBorder),
                     ),
                     child: const Text(
-                      'MINDFUL PAUSE · STRICT MODE',
+                      'FOCUS SHIELD ACTIVE',
                       style: TextStyle(
-                        color: AppTheme.regainLime,
+                        color: AppTheme.brandLime,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
@@ -118,7 +117,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    '${app.appName} is Shielded',
+                    '${app.appName} is paused',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppTheme.crispWhite,
@@ -128,7 +127,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Take a deep breath. You are currently focusing on ${widget.state.timerSubject}.\nOpening ${app.appName} is blocked by StudySprint Focus Shield (+12m reclaimed!).',
+                    'Stay with ${widget.state.timerSubject}. Close ${app.appName} and continue your sprint.',
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppTheme.mutedGray,
@@ -284,37 +283,21 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                               Icon(
                                 s.focusLockEnabled ? Icons.lock : Icons.lock_open_rounded,
                                 size: 14,
-                                color: AppTheme.regainLime,
+                                color: AppTheme.brandLime,
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                s.focusLockEnabled ? 'Strict Mode on' : 'Strict Mode off',
+                                s.focusLockEnabled ? 'Strict Mode' : 'Flexible Mode',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 12,
-                                  color: AppTheme.regainLime,
+                                  color: AppTheme.brandLime,
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AppTheme.surfaceHigh,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: AppTheme.lineBorder),
-                      ),
-                      child: Text(
-                        'Integrity ${s.sprintFocusIntegrity}%',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                          color: AppTheme.crispWhite,
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -328,26 +311,22 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          RegaMascot(
-                            pose: s.timerRunning ? RegaPose.shielding : RegaPose.studying,
-                            size: 44,
-                          ),
-                          const SizedBox(height: 4),
                           Text(
                             _formatClock(s.remainingSeconds),
                             style: const TextStyle(
-                              fontSize: 36,
+                              fontSize: 42,
                               fontWeight: FontWeight.w900,
-                              letterSpacing: -1,
+                              letterSpacing: -1.2,
                               color: AppTheme.crispWhite,
                             ),
                           ),
+                          const SizedBox(height: 4),
                           Text(
-                            s.timerRunning ? 'Shield Active' : 'Focus Timer',
+                            s.timerRunning ? 'Focusing' : 'Focus Timer',
                             style: const TextStyle(
-                              color: AppTheme.regainLime,
+                              color: AppTheme.brandLime,
                               fontWeight: FontWeight.w700,
-                              fontSize: 12,
+                              fontSize: 12.5,
                             ),
                           ),
                         ],
@@ -369,7 +348,6 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                   }).toList(),
                 ),
                 const SizedBox(height: 12),
-                // Regain Focus Music Soundscapes Bar
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
@@ -384,7 +362,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                       Row(
                         children: [
                           const Icon(Icons.headphones_rounded,
-                              size: 16, color: AppTheme.regainLime),
+                              size: 16, color: AppTheme.brandLime),
                           const SizedBox(width: 6),
                           const Expanded(
                             child: Text(
@@ -400,7 +378,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontSize: 11.5,
-                                color: AppTheme.regainLime,
+                                color: AppTheme.brandLime,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -541,69 +519,35 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.shield_rounded, color: AppTheme.deepOrange),
+                        const Icon(Icons.shield_rounded, color: AppTheme.brandLime),
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
-                            'Regain App & Shorts Shield',
+                            'Focus & App Shield',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                           ),
                         ),
                         Chip(
                           label: Text('${s.data.minutesReclaimed}m saved'),
-                          backgroundColor: AppTheme.softPeach,
+                          backgroundColor: AppTheme.mossyTint,
                         ),
                       ],
                     ),
                     const SizedBox(height: 6),
                     Text(
                       FocusGuardPlatform.isWebPlatform
-                          ? 'Browsers cannot block separate phone apps like Instagram. Install the Android APK below for real native app + Shorts blocking, or connect our Chrome Extension on desktop.'
-                          : 'Android Shield: Accessibility ${_androidAccessibility ? "Granted" : "Missing"} · Usage ${_androidUsageAccess ? "Granted" : "Missing"} · Overlay ${_androidOverlayAccess ? "Granted" : "Missing"}',
-                      style: const TextStyle(fontSize: 12, color: AppTheme.mutedInk),
+                          ? 'For phone-wide blocking (Instagram & Shorts), install the Android app.'
+                          : 'Accessibility ${_androidAccessibility ? "On" : "Off"} · Usage ${_androidUsageAccess ? "On" : "Off"} · Overlay ${_androidOverlayAccess ? "On" : "Off"}',
+                      style: const TextStyle(fontSize: 12, color: AppTheme.mutedGray),
                     ),
                     if (FocusGuardPlatform.isWebPlatform) ...[
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: FocusGuardPlatform.downloadAndroidApk,
                         icon: const Icon(Icons.android, color: AppTheme.success),
-                        label: const Text('Download Android APK (Blocks Instagram & Apps)'),
+                        label: const Text('Download Android App (.apk)'),
                       ),
                     ],
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppTheme.softPeach,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppTheme.warmBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: SelectableText(
-                              'Extension Workspace ID: ${s.workspaceId}',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.deepOrange,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Copy Workspace ID',
-                            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                            icon: const Icon(Icons.copy, size: 17, color: AppTheme.deepOrange),
-                            onPressed: () {
-                              Clipboard.setData(ClipboardData(text: s.workspaceId));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Copied Workspace ID: ${s.workspaceId}')),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
                     if (!FocusGuardPlatform.isWebPlatform) ...[
                       const SizedBox(height: 10),
                       Container(
@@ -615,7 +559,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: _androidAccessibility && (s.alwaysShieldApps || s.timerRunning)
-                                ? AppTheme.regainLime
+                                ? AppTheme.brandLime
                                 : AppTheme.danger.withValues(alpha: 0.45),
                           ),
                         ),
@@ -694,7 +638,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                       value: s.alwaysShieldApps,
                       onChanged: (v) => s.setAlwaysShieldApps(v),
                     ),
-                    // Regain YouTube Study Mode 3-Toggle Card
+                    // YouTube Study Mode 3-Toggle Card
                     Container(
                       padding: const EdgeInsets.all(12),
                       margin: const EdgeInsets.only(bottom: 10),
@@ -778,7 +722,7 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                                   button: true,
                                   label: 'Test block preview for ${app.appName}',
                                   child: TextButton(
-                                    onPressed: () => _showRegainBlockPreview(app),
+                                    onPressed: () => _showBlockPreview(app),
                                     child: const Text('Test Block'),
                                   ),
                                 ),
@@ -890,19 +834,19 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                       alignment: WrapAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Weekly Focus Pledge (Razorpay Test Mode)',
+                          'Weekly Focus Pledge',
                           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
                         ),
                         Chip(
                           label: Text(s.data.pledge.status.toUpperCase()),
-                          backgroundColor: AppTheme.softPeach,
+                          backgroundColor: AppTheme.mossyTint,
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Sandbox accountability stake — test mode only, zero real charges.',
-                      style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
+                      'Optional commitment goal to stay consistent all week.',
+                      style: TextStyle(fontSize: 12, color: AppTheme.mutedGray),
                     ),
                     const SizedBox(height: 10),
                     if (s.data.pledge.status == 'active') ...[

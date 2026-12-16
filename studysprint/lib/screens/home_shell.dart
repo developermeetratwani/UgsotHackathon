@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import '../models/study_models.dart';
 import '../state/study_state.dart';
+import '../widgets/brand_logo.dart';
 import '../widgets/profile_setup_sheet.dart';
-import '../widgets/rega_mascot.dart';
 import '../widgets/session_editor_sheet.dart';
 import '../widgets/topic_quiz_dialog.dart';
 import 'auth_screen.dart';
@@ -18,7 +18,7 @@ import 'overview_tab.dart';
 import 'parent_tab.dart';
 import 'plan_tab.dart';
 
-/// Responsive Regain-styled shell adapting between mobile NavigationBar & desktop NavigationRail.
+/// Responsive StudySprint shell adapting between mobile NavigationBar & desktop NavigationRail.
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
@@ -245,7 +245,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ),
             title: Row(
               children: [
-                const RegaMascot(pose: RegaPose.studying, size: 28),
+                const StudySprintLogo(size: 28),
                 const SizedBox(width: 8),
                 const Flexible(
                   child: Text(
@@ -272,44 +272,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.regainLime,
+                          color: AppTheme.brandLime,
                         ),
                       ),
-                    ),
-                  ),
-                ],
-                if (width >= 600) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppTheme.surfaceHigh,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: s.backendOnline ? AppTheme.limeBorder : AppTheme.lineBorder,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: s.backendOnline ? AppTheme.regainLime : AppTheme.warning,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          s.backendOnline ? 'Cloud Synced' : 'Offline Mode',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.crispWhite,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -322,7 +287,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   onPressed: () => setState(() => _tabIndex = 5),
                   icon: Icon(
                     _tabIndex == 5 ? Icons.auto_awesome : Icons.auto_awesome_outlined,
-                    color: _tabIndex == 5 ? AppTheme.regainLime : AppTheme.crispWhite,
+                    color: _tabIndex == 5 ? AppTheme.brandLime : AppTheme.crispWhite,
                   ),
                 ),
                 IconButton(
@@ -330,7 +295,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   onPressed: () => setState(() => _tabIndex = 6),
                   icon: Icon(
                     _tabIndex == 6 ? Icons.family_restroom : Icons.family_restroom_outlined,
-                    color: _tabIndex == 6 ? AppTheme.regainLime : AppTheme.crispWhite,
+                    color: _tabIndex == 6 ? AppTheme.brandLime : AppTheme.crispWhite,
                   ),
                 ),
               ],
@@ -344,7 +309,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 onPressed: () => _openAuthScreen(initialSignUp: !profile.isLoggedIn),
                 icon: Icon(
                   profile.isLoggedIn ? Icons.verified_user : Icons.login,
-                  color: profile.isLoggedIn ? AppTheme.regainLime : AppTheme.crispWhite,
+                  color: profile.isLoggedIn ? AppTheme.brandLime : AppTheme.crispWhite,
                 ),
               ),
               const SizedBox(width: 4),
@@ -362,7 +327,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                         padding: const EdgeInsets.only(top: 10, bottom: 12),
                         child: FloatingActionButton.small(
                           heroTag: 'rail_add',
-                          backgroundColor: AppTheme.regainLime,
+                          backgroundColor: AppTheme.brandLime,
                           foregroundColor: AppTheme.ctaInk,
                           tooltip: 'Log Study Session',
                           onPressed: () => _openSessionSheet(),
@@ -428,7 +393,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               ? null
               : FloatingActionButton.extended(
                   onPressed: () => _openSessionSheet(),
-                  backgroundColor: AppTheme.regainLime,
+                  backgroundColor: AppTheme.brandLime,
                   foregroundColor: AppTheme.ctaInk,
                   icon: const Icon(Icons.add),
                   label: const Text('Log'),
