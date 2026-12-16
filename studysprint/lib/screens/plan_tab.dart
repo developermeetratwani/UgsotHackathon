@@ -304,7 +304,7 @@ class _PlanTabState extends State<PlanTab> {
                       ),
                       Chip(
                         label: Text('${profile.studentClass} · ${profile.boardOrExam}'),
-                        backgroundColor: AppTheme.white,
+                        backgroundColor: AppTheme.surfaceHigh,
                       ),
                     ],
                   ),

@@ -175,7 +175,7 @@ class _CoachTabState extends State<CoachTab> {
                         ? const SizedBox(
                             width: 16,
                             height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.ctaInk),
                           )
                         : const Icon(Icons.psychology_outlined),
                     label: Text(s.askingCoach ? 'Thinking...' : 'Generate Personalized Plan'),

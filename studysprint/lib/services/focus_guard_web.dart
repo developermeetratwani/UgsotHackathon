@@ -42,6 +42,78 @@ class FocusGuardPlatform {
     } catch (_) {}
   }
 
+  static web.AudioContext? _ambientCtx;
+  static web.OscillatorNode? _ambientOscA;
+  static web.OscillatorNode? _ambientOscB;
+  static web.GainNode? _ambientGain;
+
+  static void startAmbientSoundscape(String track) {
+    stopAmbientSoundscape();
+    if (track == 'No Music' || track.isEmpty) return;
+    try {
+      final ctx = web.AudioContext();
+      final gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.035, ctx.currentTime);
+      gain.connect(ctx.destination);
+
+      final oscA = ctx.createOscillator();
+      final oscB = ctx.createOscillator();
+      switch (track) {
+        case 'Binaural 40Hz':
+          oscA.type = 'sine';
+          oscB.type = 'sine';
+          oscA.frequency.setValueAtTime(200, ctx.currentTime);
+          oscB.frequency.setValueAtTime(240, ctx.currentTime);
+          break;
+        case 'Deep Focus':
+          oscA.type = 'sine';
+          oscB.type = 'triangle';
+          oscA.frequency.setValueAtTime(136.1, ctx.currentTime);
+          oscB.frequency.setValueAtTime(204.15, ctx.currentTime);
+          break;
+        case 'Rain Noise':
+          oscA.type = 'triangle';
+          oscB.type = 'sine';
+          oscA.frequency.setValueAtTime(110, ctx.currentTime);
+          oscB.frequency.setValueAtTime(165, ctx.currentTime);
+          break;
+        default: // Lofi Calm / Space
+          oscA.type = 'sine';
+          oscB.type = 'sine';
+          oscA.frequency.setValueAtTime(174, ctx.currentTime);
+          oscB.frequency.setValueAtTime(261.63, ctx.currentTime);
+      }
+      oscA.connect(gain);
+      oscB.connect(gain);
+      oscA.start();
+      oscB.start();
+
+      _ambientCtx = ctx;
+      _ambientOscA = oscA;
+      _ambientOscB = oscB;
+      _ambientGain = gain;
+    } catch (_) {}
+  }
+
+  static void stopAmbientSoundscape() {
+    try {
+      _ambientOscA?.stop();
+    } catch (_) {}
+    try {
+      _ambientOscB?.stop();
+    } catch (_) {}
+    try {
+      _ambientGain?.disconnect();
+    } catch (_) {}
+    try {
+      _ambientCtx?.close();
+    } catch (_) {}
+    _ambientOscA = null;
+    _ambientOscB = null;
+    _ambientGain = null;
+    _ambientCtx = null;
+  }
+
   static void playFocusChime({bool warning = false}) {
     try {
       final ctx = web.AudioContext();
@@ -142,7 +214,7 @@ class FocusGuardPlatform {
         'name': 'StudySprint Focus Pledge',
         'description': description,
         'order_id': orderId,
-        'theme': <String, String>{'color': '#F97316'},
+        'theme': <String, String>{'color': '#83D65C'},
         'handler': ((JSObject response) {
           final payId = response.getProperty('razorpay_payment_id'.toJS).dartify()?.toString() ?? '';
           final sig = response.getProperty('razorpay_signature'.toJS).dartify()?.toString() ?? '';

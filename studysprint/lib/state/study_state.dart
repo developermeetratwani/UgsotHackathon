@@ -47,6 +47,13 @@ class StudyState extends ChangeNotifier {
   bool _generatingShare = false;
   StudyGroup? _activeGroup;
   bool _groupBusy = false;
+  String _soundscape = 'No Music';
+  bool _blockYtHomepage = true;
+  bool _onlyStudyChannels = true;
+
+  String get soundscape => _soundscape;
+  bool get blockYtHomepage => _blockYtHomepage;
+  bool get onlyStudyChannels => _onlyStudyChannels;
 
   String get todayIso => _todayOverride ?? StudyDateUtils.todayIso();
   WorkspaceData get data => _data;
@@ -370,6 +377,34 @@ class StudyState extends ChangeNotifier {
   }
 
   // Pomodoro Timer & Regain Shield Orchestration
+  void setSoundscape(String track) {
+    _soundscape = track;
+    if (_timerRunning) {
+      FocusGuardPlatform.startAmbientSoundscape(track);
+    }
+    notifyListeners();
+  }
+
+  void previewSoundscape(String track) {
+    _soundscape = track;
+    if (track == 'No Music') {
+      FocusGuardPlatform.stopAmbientSoundscape();
+    } else {
+      FocusGuardPlatform.startAmbientSoundscape(track);
+    }
+    notifyListeners();
+  }
+
+  void setBlockYtHomepage(bool value) {
+    _blockYtHomepage = value;
+    notifyListeners();
+  }
+
+  void setOnlyStudyChannels(bool value) {
+    _onlyStudyChannels = value;
+    notifyListeners();
+  }
+
   void configureTimer({int? minutes, String? subject, String? topic, bool? focusLock}) {
     if (!_timerRunning && minutes != null) {
       _selectedMinutes = minutes.clamp(1, 180);
@@ -392,6 +427,9 @@ class StudyState extends ChangeNotifier {
         unawaited(FocusGuardPlatform.enterFullscreen());
       }
     }
+    if (_soundscape != 'No Music') {
+      FocusGuardPlatform.startAmbientSoundscape(_soundscape);
+    }
     unawaited(_syncActiveShieldState());
 
     _ticker?.cancel();
@@ -409,6 +447,7 @@ class StudyState extends ChangeNotifier {
     _ticker?.cancel();
     _timerRunning = false;
     FocusGuardPlatform.detachVisibilityListener();
+    FocusGuardPlatform.stopAmbientSoundscape();
     FocusGuardPlatform.playFocusChime();
     unawaited(FocusGuardPlatform.exitFullscreen());
     unawaited(_pushShieldOff());
@@ -419,6 +458,7 @@ class StudyState extends ChangeNotifier {
     _ticker?.cancel();
     _timerRunning = false;
     FocusGuardPlatform.detachVisibilityListener();
+    FocusGuardPlatform.stopAmbientSoundscape();
     unawaited(FocusGuardPlatform.exitFullscreen());
     unawaited(_pushShieldOff());
     notifyListeners();
@@ -430,6 +470,7 @@ class StudyState extends ChangeNotifier {
     _remainingSeconds = _selectedMinutes * 60;
     _sprintDistractions = 0;
     FocusGuardPlatform.detachVisibilityListener();
+    FocusGuardPlatform.stopAmbientSoundscape();
     unawaited(FocusGuardPlatform.exitFullscreen());
     unawaited(_pushShieldOff());
     notifyListeners();

@@ -177,8 +177,8 @@ class _GroupsTabState extends State<GroupsTab> {
                     child: LinearProgressIndicator(
                       value: groupPct,
                       minHeight: 10,
-                      backgroundColor: AppTheme.white,
-                      color: AppTheme.primaryOrange,
+                      backgroundColor: AppTheme.surfaceHigh,
+                      color: AppTheme.regainLime,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -222,21 +222,63 @@ class _GroupsTabState extends State<GroupsTab> {
           ),
           const SizedBox(height: 14),
 
-          // 2. Live Leaderboard
+          // 2. Live Regain Study Room Podium & Leaderboard
           Card(
+            color: AppTheme.surfaceDark,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: const BorderSide(color: AppTheme.lineBorder),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Icon(Icons.leaderboard, color: AppTheme.deepOrange),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'Group Leaderboard',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                      const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.leaderboard, color: AppTheme.regainLime),
+                          SizedBox(width: 8),
+                          Text(
+                            'Group Leaderboard',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppTheme.mossyTint,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: AppTheme.limeBorder),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: AppTheme.regainLime,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${ranked.where((m) => m.isFocusingNow).length} focusing live',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.regainLime,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                       TextButton.icon(
@@ -246,21 +288,26 @@ class _GroupsTabState extends State<GroupsTab> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 4),
                   const Text(
                     'Score = Study Minutes + (Quiz Avg × 2) + (Streak × 15)',
                     style: TextStyle(fontSize: 12, color: AppTheme.mutedInk),
                   ),
-                  const SizedBox(height: 10),
+                  if (ranked.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    _StudyRoomPodium(topMembers: ranked.take(3).toList()),
+                  ],
+                  const SizedBox(height: 12),
                   ...ranked.asMap().entries.map((entry) {
                     final rank = entry.key + 1;
                     final m = entry.value;
                     final isMe = m.id == s.workspaceId || m.name == s.data.profile.name;
                     final medalColor = rank == 1
-                        ? AppTheme.warning
+                        ? AppTheme.starGold
                         : rank == 2
-                            ? AppTheme.mutedInk
+                            ? AppTheme.crispWhite
                             : rank == 3
-                                ? AppTheme.heroDarkOrange
+                                ? AppTheme.regainLime
                                 : AppTheme.mutedInk;
 
                     return Container(
@@ -415,6 +462,99 @@ class _GroupsTabState extends State<GroupsTab> {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StudyRoomPodium extends StatelessWidget {
+  const _StudyRoomPodium({required this.topMembers});
+
+  final List<dynamic> topMembers;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget slot(dynamic m, int rank, double lift) {
+      final hrs = (m.weeklyMinutes / 60.0).toStringAsFixed(1);
+      final initial = m.name.isNotEmpty ? m.name[0].toUpperCase() : 'S';
+      final isFirst = rank == 1;
+      return Expanded(
+        child: Padding(
+          padding: EdgeInsets.only(top: lift),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            decoration: BoxDecoration(
+              color: isFirst ? AppTheme.mossyTint : AppTheme.cardDark,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isFirst ? AppTheme.regainLime : AppTheme.lineBorder,
+              ),
+            ),
+            child: Column(
+              children: [
+                if (isFirst)
+                  const Icon(Icons.emoji_events_rounded,
+                      size: 16, color: AppTheme.starGold),
+                CircleAvatar(
+                  radius: isFirst ? 20 : 17,
+                  backgroundColor: isFirst ? AppTheme.regainLime : AppTheme.surfaceHigh,
+                  child: Text(
+                    initial,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: isFirst ? AppTheme.ctaInk : AppTheme.crispWhite,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  m.name.split(' ').first,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 3),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: isFirst ? AppTheme.regainLime : AppTheme.surfaceHigh,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '#$rank · ${hrs}h',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                      color: isFirst ? AppTheme.ctaInk : AppTheme.regainLime,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final first = topMembers[0];
+    final second = topMembers.length > 1 ? topMembers[1] : null;
+    final third = topMembers.length > 2 ? topMembers[2] : null;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppTheme.canvasBlack,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.lineBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (second != null) slot(second, 2, 16) else const Spacer(),
+          const SizedBox(width: 8),
+          slot(first, 1, 0),
+          const SizedBox(width: 8),
+          if (third != null) slot(third, 3, 22) else const Spacer(),
         ],
       ),
     );

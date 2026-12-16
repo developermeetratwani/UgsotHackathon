@@ -400,12 +400,33 @@ class _LineChartPainter extends CustomPainter {
     }
 
     if (points.length >= 2) {
+      final areaPath = Path()
+        ..moveTo(points.first.dx, topPad + usableH)
+        ..lineTo(points.first.dx, points.first.dy);
       final path = Path()..moveTo(points.first.dx, points.first.dy);
       for (var i = 1; i < points.length; i++) {
         path.lineTo(points[i].dx, points[i].dy);
+        areaPath.lineTo(points[i].dx, points[i].dy);
       }
+      areaPath
+        ..lineTo(points.last.dx, topPad + usableH)
+        ..close();
+
+      canvas.drawPath(
+        areaPath,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppTheme.regainLime.withValues(alpha: 0.25),
+              Colors.transparent,
+            ],
+          ).createShader(Rect.fromLTWH(sidePad, topPad, usableW, usableH)),
+      );
+
       final linePaint = Paint()
-        ..color = AppTheme.primaryOrange
+        ..color = AppTheme.regainLime
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round
@@ -413,9 +434,9 @@ class _LineChartPainter extends CustomPainter {
       canvas.drawPath(path, linePaint);
     }
 
-    final dotFill = Paint()..color = AppTheme.white;
+    final dotFill = Paint()..color = AppTheme.canvasBlack;
     final dotStroke = Paint()
-      ..color = AppTheme.deepOrange
+      ..color = AppTheme.regainLime
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.6;
 
@@ -429,7 +450,7 @@ class _LineChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _LineChartPainter oldDelegate) => oldDelegate.values != values;
 }
 
-/// Circular progress ring painter for Pomodoro Focus Timer.
+/// Circular progress ring painter for Regain-style Focus Timer.
 class PomodoroRingPainter extends CustomPainter {
   PomodoroRingPainter({required this.progress, required this.active});
 
@@ -441,17 +462,30 @@ class PomodoroRingPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = math.min(size.width, size.height) / 2 - 12;
 
+    if (active) {
+      final glowPaint = Paint()
+        ..color = AppTheme.regainLime.withValues(alpha: 0.16)
+        ..style = PaintingStyle.stroke
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12)
+        ..strokeWidth = 18;
+      canvas.drawCircle(center, radius, glowPaint);
+    }
+
     final trackPaint = Paint()
-      ..color = AppTheme.softPeach
+      ..color = AppTheme.surfaceHigh
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 14;
+      ..strokeWidth = 11;
     canvas.drawCircle(center, radius, trackPaint);
 
     final arcPaint = Paint()
-      ..color = active ? AppTheme.deepOrange : AppTheme.primaryOrange
+      ..shader = const SweepGradient(
+        startAngle: -math.pi / 2,
+        endAngle: 1.5 * math.pi,
+        colors: [AppTheme.regainLime, AppTheme.crispWhite, AppTheme.regainLime],
+      ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
-      ..strokeWidth = 14;
+      ..strokeWidth = 11;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),

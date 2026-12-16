@@ -7,6 +7,7 @@ import '../services/analytics_engine.dart';
 import '../services/focus_guard.dart';
 import '../state/study_state.dart';
 import '../widgets/charts.dart';
+import '../widgets/rega_mascot.dart';
 
 class OverviewTab extends StatelessWidget {
   const OverviewTab({
@@ -182,17 +183,18 @@ class OverviewTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
               ],
-              // Action Hero Header
+              // Action Hero Header (Regain Aurora Dark Green + Lime)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFC2410C), AppTheme.heroDarkOrange],
+                    colors: [Color(0xFF174506), AppTheme.forestDark, Color(0xFF0A1208)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppTheme.limeBorder),
                 ),
                 child: Wrap(
                   spacing: 14,
@@ -200,32 +202,41 @@ class OverviewTab extends StatelessWidget {
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'Weekly Study Pulse',
-                          style: TextStyle(
-                            color: AppTheme.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${state.data.profile.name} · ${state.data.profile.studentClass} · ${state.data.profile.boardOrExam}',
-                          style: TextStyle(
-                            color: AppTheme.white.withValues(alpha: 0.95),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Last 7 days: ${StudyDateUtils.formatHours(m.last7DaysHours)}h of ${StudyDateUtils.formatHours(m.goalHours)}h · Quiz Avg ${m.avgQuizPercent}% · ${state.data.blocksTriggeredToday} blocks today',
-                          style: TextStyle(
-                            color: AppTheme.white.withValues(alpha: 0.92),
-                            fontSize: 12.5,
+                        const RegaMascot(pose: RegaPose.hero, size: 54),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Weekly Study Pulse',
+                                style: TextStyle(
+                                  color: AppTheme.crispWhite,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${state.data.profile.name} · ${state.data.profile.studentClass} · ${state.data.profile.boardOrExam}',
+                                style: const TextStyle(
+                                  color: AppTheme.regainLime,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Last 7 days: ${StudyDateUtils.formatHours(m.last7DaysHours)}h of ${StudyDateUtils.formatHours(m.goalHours)}h · Quiz Avg ${m.avgQuizPercent}% · ${state.data.blocksTriggeredToday} blocks today',
+                                style: const TextStyle(
+                                  color: AppTheme.crispWhite,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -237,8 +248,8 @@ class OverviewTab extends StatelessWidget {
                         FilledButton.icon(
                           onPressed: onOpenAddSession,
                           style: FilledButton.styleFrom(
-                            backgroundColor: AppTheme.white,
-                            foregroundColor: AppTheme.deepOrange,
+                            backgroundColor: AppTheme.crispWhite,
+                            foregroundColor: AppTheme.ctaInk,
                           ),
                           icon: const Icon(Icons.add),
                           label: const Text('Log Session'),
@@ -246,8 +257,8 @@ class OverviewTab extends StatelessWidget {
                         OutlinedButton.icon(
                           onPressed: onOpenProfile,
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.white,
-                            side: const BorderSide(color: Colors.white70),
+                            foregroundColor: AppTheme.crispWhite,
+                            side: const BorderSide(color: AppTheme.limeBorder),
                           ),
                           icon: const Icon(Icons.school_outlined, size: 18),
                           label: const Text('Class / Exam'),
@@ -256,8 +267,8 @@ class OverviewTab extends StatelessWidget {
                           OutlinedButton.icon(
                             onPressed: onOpenAuth,
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppTheme.white,
-                              side: const BorderSide(color: Colors.white70),
+                              foregroundColor: AppTheme.crispWhite,
+                              side: const BorderSide(color: AppTheme.limeBorder),
                             ),
                             icon: Icon(
                               state.data.profile.isLoggedIn
@@ -275,8 +286,8 @@ class OverviewTab extends StatelessWidget {
                           OutlinedButton.icon(
                             onPressed: () => onTakeQuiz(weak.subject, weak.subject),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: AppTheme.white,
-                              side: const BorderSide(color: Colors.white70),
+                              foregroundColor: AppTheme.regainLime,
+                              side: const BorderSide(color: AppTheme.limeBorder),
                             ),
                             icon: const Icon(Icons.quiz_outlined, size: 18),
                             label: Text('Quiz ${weak.subject}'),
@@ -544,26 +555,26 @@ class _AlertTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, border, fg, icon) = switch (alert.severity) {
       AlertSeverity.critical => (
-          AppTheme.danger.withValues(alpha: 0.08),
-          AppTheme.danger.withValues(alpha: 0.35),
+          const Color(0xFF281214),
+          AppTheme.danger.withValues(alpha: 0.45),
           AppTheme.danger,
           Icons.warning_amber_rounded,
         ),
       AlertSeverity.warning => (
-          AppTheme.softPeach,
-          AppTheme.warmBorder,
-          AppTheme.deepOrange,
+          AppTheme.mossyTint,
+          AppTheme.limeBorder,
+          AppTheme.regainLime,
           Icons.notifications_active_outlined,
         ),
       AlertSeverity.success => (
-          AppTheme.success.withValues(alpha: 0.09),
-          AppTheme.success.withValues(alpha: 0.35),
-          AppTheme.success,
+          const Color(0xFF13260D),
+          AppTheme.regainLime.withValues(alpha: 0.45),
+          AppTheme.regainLimeBright,
           Icons.check_circle_outline,
         ),
       AlertSeverity.info => (
-          const Color(0xFFFFFBEB),
-          const Color(0xFFFDE68A),
+          const Color(0xFF231D08),
+          AppTheme.warning.withValues(alpha: 0.45),
           AppTheme.warning,
           Icons.lightbulb_outline,
         ),

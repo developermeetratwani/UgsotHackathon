@@ -264,16 +264,16 @@ class FocusShieldService : Service() {
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#B83A06"))
+            setBackgroundColor(Color.parseColor("#050505"))
             val pad = (resources.displayMetrics.density * 28).toInt()
             setPadding(pad, pad, pad, pad)
         }
 
         val badge = TextView(this).apply {
-            text = "STUDYSPRINT SHIELD ACTIVE"
+            text = "MINDFUL PAUSE · STRICT MODE"
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#FED7AA"))
+            setTextColor(Color.parseColor("#83D65C"))
             gravity = Gravity.CENTER
         }
 
@@ -281,7 +281,7 @@ class FocusShieldService : Service() {
             text = "Focus Shield Active"
             textSize = 26f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
+            setTextColor(Color.parseColor("#FCFFFA"))
             gravity = Gravity.CENTER
             setPadding(0, 18, 0, 10)
         }
@@ -289,7 +289,7 @@ class FocusShieldService : Service() {
         val body = TextView(this).apply {
             text = "Paused $blockedPkg while studying $currentSubject.\nStay locked in and protect your streak."
             textSize = 15f
-            setTextColor(Color.parseColor("#FFF7ED"))
+            setTextColor(Color.parseColor("#A1A69F"))
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, 36)
         }
@@ -297,8 +297,8 @@ class FocusShieldService : Service() {
         val returnBtn = Button(this).apply {
             text = "Return to StudySprint"
             setTypeface(null, Typeface.BOLD)
-            setBackgroundColor(Color.WHITE)
-            setTextColor(Color.parseColor("#B83A06"))
+            setBackgroundColor(Color.parseColor("#83D65C"))
+            setTextColor(Color.parseColor("#0D0D0D"))
             val hp = (resources.displayMetrics.density * 22).toInt()
             val vp = (resources.displayMetrics.density * 14).toInt()
             setPadding(hp, vp, hp, vp)

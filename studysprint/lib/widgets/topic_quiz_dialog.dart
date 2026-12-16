@@ -85,8 +85,11 @@ class _TopicQuizDialogState extends State<TopicQuizDialog> {
 
     return Dialog(
       insetPadding: const EdgeInsets.all(16),
-      backgroundColor: AppTheme.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: AppTheme.surfaceDark,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppTheme.lineBorder),
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 540),
         child: Padding(
@@ -194,8 +197,8 @@ class _TopicQuizDialogState extends State<TopicQuizDialog> {
                             final isCorrect = idx == _questions[_index].correctIndex;
                             final isPicked = _pickedOption == idx;
 
-                            Color borderColor = AppTheme.cardBorder;
-                            Color bgColor = AppTheme.white;
+                            Color borderColor = AppTheme.lineBorder;
+                            Color bgColor = AppTheme.cardDark;
                             IconData? statusIcon;
                             Color? statusColor;
                             if (_checked) {

@@ -222,31 +222,17 @@ export function createApp({ store, webDistDir, env = process.env }) {
   <title>StudySprint — Sign In &amp; Sign Up</title>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #fff7ed;
-      --surface: #ffffff;
-      --surface-alt: #fffbf7;
-      --border: #fed7aa;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #b83a06;
-      --accent-ink: #ffffff;
-      --error: #b91c1c;
-      --ok: #15803d;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f172a;
-        --surface: #1e293b;
-        --surface-alt: #172033;
-        --border: #9a3412;
-        --text: #f8fafc;
-        --muted: #cbd5e1;
-        --accent: #fb923c;
-        --accent-ink: #0f172a;
-        --error: #fca5a5;
-        --ok: #86efac;
-      }
+      color-scheme: dark;
+      --bg: #050505;
+      --surface: #171817;
+      --surface-alt: #111111;
+      --border: #2b2e29;
+      --text: #fcfffa;
+      --muted: #a1a69f;
+      --accent: #83d65c;
+      --accent-ink: #0d0d0d;
+      --error: #ff7b7b;
+      --ok: #83d65c;
     }
     * { box-sizing: border-box; }
     body {
@@ -616,7 +602,7 @@ export function createApp({ store, webDistDir, env = process.env }) {
     res.type('html').send(`<!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Download StudySprint Android APK</title>
-<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font-family:system-ui,sans-serif;background:#fff7ed;color:#0f172a}main{max-width:520px;background:#fff;border:2px solid #fed7aa;border-radius:20px;padding:24px}a.btn{display:grid;place-items:center;min-height:48px;background:#b83a06;color:#fff;font-weight:800;border-radius:12px;text-decoration:none;margin:14px 0}</style></head>
+<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font-family:system-ui,sans-serif;background:#050505;color:#fcfffa}main{max-width:520px;background:#171817;border:1px solid #335b22;border-radius:20px;padding:24px}h1{color:#fcfffa;margin-top:0}p{color:#a1a69f}a{color:#83d65c}a.btn{display:grid;place-items:center;min-height:48px;background:#83d65c;color:#0d0d0d;font-weight:800;border-radius:999px;text-decoration:none;margin:14px 0}</style></head>
 <body><main><h1>StudySprint Android App (.apk)</h1><p>Install the native Android APK to block Instagram, Shorts, and Games.</p><a class="btn" href="/downloads/studysprint.apk" download="StudySprint.apk">Click Here to Download StudySprint.apk</a><a href="/">Back to StudySprint</a></main></body></html>`);
   });
 
@@ -864,25 +850,14 @@ export function createApp({ store, webDistDir, env = process.env }) {
 <title>StudySprint Snapshot — ${escapeHtml(snapshot.alias)}</title>
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #fff7ed;
-    --surface: #ffffff;
-    --border: #fed7aa;
-    --text: #0f172a;
-    --muted: #475569;
-    --accent: #b83a06;
-    --pill-bg: #ffedd5;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --border: #9a3412;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #fb923c;
-      --pill-bg: #431407;
-    }
+    color-scheme: dark;
+    --bg: #050505;
+    --surface: #171817;
+    --border: #2b2e29;
+    --text: #fcfffa;
+    --muted: #a1a69f;
+    --accent: #83d65c;
+    --pill-bg: #162312;
   }
   * { box-sizing: border-box; }
   body {

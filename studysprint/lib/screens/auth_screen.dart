@@ -4,9 +4,11 @@ import '../core/app_theme.dart';
 import '../services/focus_guard.dart';
 import '../state/study_state.dart';
 import '../widgets/profile_setup_sheet.dart';
+import '../widgets/rega_mascot.dart';
 
-/// Dedicated Sign In / Sign Up screen (usable standalone or embedded in Account tab)
-/// with Class & Board/Exam onboarding, Role switch, password strength check, and Guest entry.
+/// Regain-inspired Nocturnal Aurora Login & Sign-Up Screen.
+/// Features starry mountain aurora backdrop, Rega buddy mascot, Exam Marquee,
+/// instant Demo Fill, Guest Demo entry, and 1-click Android APK download.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
     super.key,
@@ -41,21 +43,32 @@ class _AuthScreenState extends State<AuthScreen> {
   late String _studentClass;
   late String _boardOrExam;
 
+  static const List<String> _examMarquee = <String>[
+    'JEE',
+    'NEET',
+    'CBSE',
+    'ICSE',
+    'CUET',
+    'Boards',
+    'UPSC',
+  ];
+
   @override
   void initState() {
     super.initState();
     _isSignUp = widget.initialSignUp;
     final p = widget.state.data.profile;
     _nameCtrl = TextEditingController(
-      text: p.name == 'Riya (Sample)' ? '' : p.name,
+      text: p.name.contains('(Sample)') ? '' : p.name,
     );
-    _emailCtrl = TextEditingController(text: p.email ?? '');
+    _emailCtrl = TextEditingController(text: p.email);
     _passwordCtrl = TextEditingController();
     _role = p.role == 'Parent' ? 'Parent' : 'Student';
     _studentClass =
-        kStudentClasses.contains(p.studentClass) ? p.studentClass : 'Class 10';
-    _boardOrExam =
-        kBoardsAndExams.contains(p.boardOrExam) ? p.boardOrExam : 'CBSE';
+        kStudentClasses.contains(p.studentClass) ? p.studentClass : 'Class 12';
+    _boardOrExam = kBoardsAndExams.contains(p.boardOrExam)
+        ? p.boardOrExam
+        : 'JEE (Main & Adv)';
   }
 
   @override
@@ -67,31 +80,32 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   ({String label, double score, Color color}) _passwordStrength(String pwd) {
-    if (pwd.isEmpty) {
-      return (label: 'Enter at least 6 characters', score: 0.0, color: AppTheme.mutedInk);
+    if (pwd.isEmpty || pwd.length < 6) {
+      return (
+        label: 'Enter at least 6 characters',
+        score: 0.0,
+        color: AppTheme.mutedGray,
+      );
     }
-    var pts = 0;
-    if (pwd.length >= 6) pts++;
-    if (pwd.length >= 8) pts++;
-    if (RegExp(r'[0-9]').hasMatch(pwd)) pts++;
-    if (RegExp(r'[A-Z!@#$%^&*(),.?":{}|<>]').hasMatch(pwd)) pts++;
-    return switch (pts) {
-      <= 1 => (label: 'Weak (use 6+ chars & numbers)', score: 0.3, color: AppTheme.danger),
-      2 => (label: 'Fair', score: 0.6, color: AppTheme.warning),
-      3 => (label: 'Good', score: 0.8, color: AppTheme.primaryOrange),
-      _ => (label: 'Strong', score: 1.0, color: AppTheme.success),
+    var points = 1;
+    if (pwd.length >= 8) points++;
+    if (RegExp(r'[0-9]').hasMatch(pwd)) points++;
+    if (RegExp(r'[A-Z!@#\$%^&*(),.?":{}|<>]').hasMatch(pwd)) points++;
+    return switch (points) {
+      1 => (label: 'Weak', score: 0.25, color: AppTheme.danger),
+      2 => (label: 'Fair', score: 0.55, color: AppTheme.warning),
+      3 => (label: 'Good', score: 0.80, color: AppTheme.regainLime),
+      _ => (label: 'Strong', score: 1.0, color: AppTheme.regainLimeBright),
     };
   }
 
-  void _fillDemo({required String role}) {
+  void _fillDemoCredentials({required String role}) {
     setState(() {
-      _isSignUp = true;
       _role = role;
-      _nameCtrl.text = role == 'Parent' ? 'Sunita Sharma' : 'Aarav Sharma';
-      _emailCtrl.text = role == 'Parent'
-          ? 'parent.${DateTime.now().millisecondsSinceEpoch % 10000}@studysprint.demo'
-          : 'aarav.${DateTime.now().millisecondsSinceEpoch % 10000}@studysprint.demo';
-      _passwordCtrl.text = 'Sprint@2026';
+      _nameCtrl.text = role == 'Parent' ? 'Anita Sharma (Parent)' : 'Aarav Sharma';
+      _emailCtrl.text =
+          role == 'Parent' ? 'parent.demo@studysprint.app' : 'aarav.jee@studysprint.app';
+      _passwordCtrl.text = 'Study@2026';
       _studentClass = 'Class 12';
       _boardOrExam = 'JEE (Main & Adv)';
       _serverError = null;
@@ -153,55 +167,129 @@ class _AuthScreenState extends State<AuthScreen> {
     final profile = widget.state.data.profile;
     final strength = _passwordStrength(_passwordCtrl.text);
 
-    final cardContent = Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+    final bodyContent = SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 36),
+      child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 540),
-          child: Card(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-              side: const BorderSide(color: AppTheme.warmBorder, width: 1.5),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(22),
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Regain-style Floating Glass Navigation Pill Header
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceDark.withValues(alpha: 0.94),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppTheme.lineBorder),
+                ),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const RegaMascot(pose: RegaPose.studying, size: 30),
+                        const SizedBox(width: 8),
+                        const Flexible(
+                          child: Text(
+                            'StudySprint · Regain Buddy',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                              color: AppTheme.crispWhite,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppTheme.mossyTint,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: AppTheme.limeBorder),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.star_rounded, size: 14, color: AppTheme.starGold),
+                          SizedBox(width: 3),
+                          Text(
+                            '4.7 Focus',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppTheme.regainLime,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 18),
+
+            // Hero Header with Rega Mascot & Exam Marquee
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppTheme.forestDark.withValues(alpha: 0.72),
+                    AppTheme.cardDark,
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppTheme.limeBorder),
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppTheme.softPeach,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.bolt_rounded,
-                          color: AppTheme.deepOrange,
-                          size: 26,
-                        ),
+                      const RegaMascot(
+                        pose: RegaPose.hero,
+                        size: 72,
+                        semanticLabel: 'Rega Study Buddy Mascot',
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              _isSignUp
-                                  ? 'Create StudySprint Account'
-                                  : 'Sign In to StudySprint',
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: AppTheme.mossyTint,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(color: AppTheme.limeBorder),
+                              ),
+                              child: const Text(
+                                'MINDFUL FOCUS · APP BLOCKER',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.6,
+                                  color: AppTheme.regainLime,
+                                ),
                               ),
                             ),
+                            const SizedBox(height: 6),
                             const Text(
-                              'Choose Class & Board/Exam for personalized AI quizzes and cloud workspace sync.',
+                              'Account · Sign In & Sign Up',
                               style: TextStyle(
-                                fontSize: 12.5,
-                                color: AppTheme.mutedInk,
+                                fontSize: 21,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.crispWhite,
+                                height: 1.15,
                               ),
                             ),
                           ],
@@ -209,82 +297,144 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Stay focused with Pomodoro blocks, YouTube Study Mode, AI quizzes & Instagram screen-time shield.',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      color: AppTheme.mutedGray,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: _examMarquee
+                        .map(
+                          (tag) => Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppTheme.surfaceDark,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: AppTheme.lineBorder),
+                            ),
+                            child: Text(
+                              tag,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.crispWhite,
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
                   if (profile.isLoggedIn) ...[
+                    const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
+                        color: AppTheme.mossyTint,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFF86EFAC)),
+                        border: Border.all(color: AppTheme.limeBorder),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.verified_user, color: AppTheme.success),
-                          const SizedBox(width: 10),
+                          const Icon(Icons.verified_user, color: AppTheme.regainLime, size: 20),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Signed in as ${profile.name} (${profile.role} · ${profile.studentClass} · ${profile.boardOrExam})',
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              'Signed in as ${profile.name} (${profile.role})',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.crispWhite,
+                              ),
                             ),
                           ),
                           TextButton(
                             onPressed: () async {
                               await widget.state.logoutToGuest();
-                              if (!context.mounted) return;
-                              if (widget.embedded) {
-                                widget.onDone?.call(null);
-                              } else {
-                                Navigator.of(context).pop();
-                              }
+                              if (mounted) setState(() {});
                             },
-                            child: const Text('Sign Out'),
+                            child: const Text('Log Out'),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
                   ],
-                  SegmentedButton<bool>(
-                    segments: const <ButtonSegment<bool>>[
-                      ButtonSegment<bool>(
-                        value: false,
-                        icon: Icon(Icons.login),
-                        label: Text('Sign In'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // Mode Toggle + Regain Auth Form Card
+            Card(
+              color: AppTheme.surfaceDark,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+                side: const BorderSide(color: AppTheme.lineBorder),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SegmentedButton<bool>(
+                      segments: const [
+                        ButtonSegment(
+                          value: false,
+                          icon: Icon(Icons.login_rounded, size: 17),
+                          label: Text('Sign In'),
+                        ),
+                        ButtonSegment(
+                          value: true,
+                          icon: Icon(Icons.person_add_outlined, size: 17),
+                          label: Text('Sign Up'),
+                        ),
+                      ],
+                      selected: <bool>{_isSignUp},
+                      onSelectionChanged: (v) {
+                        setState(() {
+                          _isSignUp = v.first;
+                          _serverError = null;
+                          _submittedOnce = false;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    if (_isSignUp) ...[
+                      const Text(
+                        'I am signing up as',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                       ),
-                      ButtonSegment<bool>(
-                        value: true,
-                        icon: Icon(Icons.person_add_outlined),
-                        label: Text('Sign Up'),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          ChoiceChip(
+                            label: const Text('Student'),
+                            avatar: const Icon(Icons.school_outlined,
+                                size: 16, color: AppTheme.regainLime),
+                            selected: _role == 'Student',
+                            onSelected: (_) => setState(() => _role = 'Student'),
+                          ),
+                          ChoiceChip(
+                            label: const Text('Parent'),
+                            avatar: const Icon(Icons.family_restroom_outlined,
+                                size: 16, color: AppTheme.regainLime),
+                            selected: _role == 'Parent',
+                            onSelected: (_) => setState(() => _role = 'Parent'),
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: 12),
                     ],
-                    selected: <bool>{_isSignUp},
-                    onSelectionChanged: (sel) => setState(() {
-                      _isSignUp = sel.first;
-                      _serverError = null;
-                      _submittedOnce = false;
-                    }),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      ActionChip(
-                        avatar: const Icon(Icons.school_outlined, size: 16, color: AppTheme.deepOrange),
-                        label: const Text('1-Click Fill Student (JEE)', style: TextStyle(fontSize: 12)),
-                        onPressed: () => _fillDemo(role: 'Student'),
-                      ),
-                      ActionChip(
-                        avatar: const Icon(Icons.family_restroom_outlined, size: 16, color: AppTheme.deepOrange),
-                        label: const Text('1-Click Fill Parent', style: TextStyle(fontSize: 12)),
-                        onPressed: () => _fillDemo(role: 'Parent'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  AutofillGroup(
-                    child: Form(
+
+                    Form(
                       key: _formKey,
                       autovalidateMode: _submittedOnce
                           ? AutovalidateMode.onUserInteraction
@@ -296,62 +446,14 @@ class _AuthScreenState extends State<AuthScreen> {
                             TextFormField(
                               controller: _nameCtrl,
                               textInputAction: TextInputAction.next,
-                              autofillHints: const <String>[AutofillHints.name],
                               decoration: const InputDecoration(
                                 labelText: 'Full Name',
                                 hintText: 'e.g. Aarav Sharma',
-                                prefixIcon: Icon(Icons.person_outline),
-                              ),
-                              validator: (v) {
-                                if (!_isSignUp) return null;
-                                if (v == null || v.trim().length < 2) {
-                                  return 'Enter your full name (min 2 chars).';
-                                }
-                                return null;
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                            DropdownButtonFormField<String>(
-                              value: _role,
-                              decoration: const InputDecoration(
-                                labelText: 'Account Role',
                                 prefixIcon: Icon(Icons.badge_outlined),
                               ),
-                              items: const <DropdownMenuItem<String>>[
-                                DropdownMenuItem(value: 'Student', child: Text('Student')),
-                                DropdownMenuItem(value: 'Parent', child: Text('Parent / Mentor')),
-                              ],
-                              onChanged: (v) {
-                                if (v != null) setState(() => _role = v);
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                            DropdownButtonFormField<String>(
-                              value: _studentClass,
-                              decoration: const InputDecoration(
-                                labelText: 'Select Class / Grade',
-                                prefixIcon: Icon(Icons.school_outlined),
-                              ),
-                              items: kStudentClasses
-                                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                                  .toList(),
-                              onChanged: (v) {
-                                if (v != null) setState(() => _studentClass = v);
-                              },
-                            ),
-                            const SizedBox(height: 12),
-                            DropdownButtonFormField<String>(
-                              value: _boardOrExam,
-                              decoration: const InputDecoration(
-                                labelText: 'Board / Entrance Exam',
-                                prefixIcon: Icon(Icons.track_changes_outlined),
-                              ),
-                              items: kBoardsAndExams
-                                  .map((b) => DropdownMenuItem(value: b, child: Text(b)))
-                                  .toList(),
-                              onChanged: (v) {
-                                if (v != null) setState(() => _boardOrExam = v);
-                              },
+                              validator: (val) => (val == null || val.trim().length < 2)
+                                  ? 'Enter at least 2 characters'
+                                  : null,
                             ),
                             const SizedBox(height: 12),
                           ],
@@ -359,21 +461,15 @@ class _AuthScreenState extends State<AuthScreen> {
                             controller: _emailCtrl,
                             keyboardType: TextInputType.emailAddress,
                             textInputAction: TextInputAction.next,
-                            autocorrect: false,
-                            enableSuggestions: false,
-                            autofillHints: const <String>[
-                              AutofillHints.email,
-                              AutofillHints.username,
-                            ],
                             decoration: const InputDecoration(
                               labelText: 'Email Address',
-                              hintText: 'student@example.com',
+                              hintText: 'you@example.com',
                               prefixIcon: Icon(Icons.email_outlined),
                             ),
-                            validator: (v) {
-                              final s = (v ?? '').trim();
-                              if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(s)) {
-                                return 'Enter a valid email address.';
+                            validator: (val) {
+                              final v = val?.trim() ?? '';
+                              if (v.isEmpty || !v.contains('@') || !v.contains('.')) {
+                                return 'Enter a valid email address';
                               }
                               return null;
                             },
@@ -383,21 +479,16 @@ class _AuthScreenState extends State<AuthScreen> {
                             controller: _passwordCtrl,
                             obscureText: _obscurePassword,
                             textInputAction: TextInputAction.done,
-                            autofillHints: _isSignUp
-                                ? const <String>[AutofillHints.newPassword]
-                                : const <String>[AutofillHints.password],
                             onChanged: (_) => setState(() {}),
                             onFieldSubmitted: (_) => _submit(),
                             decoration: InputDecoration(
-                              labelText: 'Password (min 6 characters)',
+                              labelText: 'Password',
+                              hintText: 'Minimum 6 characters',
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
-                                tooltip: _obscurePassword
-                                    ? 'Show password'
-                                    : 'Hide password',
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                ),
+                                tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                                onPressed: () =>
+                                    setState(() => _obscurePassword = !_obscurePassword),
                                 icon: Icon(
                                   _obscurePassword
                                       ? Icons.visibility_outlined
@@ -405,12 +496,9 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                               ),
                             ),
-                            validator: (v) {
-                              if ((v ?? '').length < 6) {
-                                return 'Password must be at least 6 characters.';
-                              }
-                              return null;
-                            },
+                            validator: (val) => (val == null || val.length < 6)
+                                ? 'Password must be at least 6 characters'
+                                : null,
                           ),
                           if (_isSignUp) ...[
                             const SizedBox(height: 8),
@@ -422,7 +510,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     child: LinearProgressIndicator(
                                       value: strength.score,
                                       minHeight: 6,
-                                      backgroundColor: AppTheme.softPeach,
+                                      backgroundColor: AppTheme.surfaceHigh,
                                       color: strength.color,
                                     ),
                                   ),
@@ -431,132 +519,217 @@ class _AuthScreenState extends State<AuthScreen> {
                                 Text(
                                   strength.label,
                                   style: TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: strength.color,
                                   ),
                                 ),
                               ],
                             ),
-                          ],
-                          if (_serverError != null) ...[
-                            const SizedBox(height: 12),
-                            Semantics(
-                              liveRegion: true,
-                              child: Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFEF2F2),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: AppTheme.danger),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.error_outline,
-                                      color: AppTheme.danger,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        _serverError!,
-                                        style: const TextStyle(
-                                          color: AppTheme.danger,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                            const SizedBox(height: 14),
+                            DropdownButtonFormField<String>(
+                              value: _studentClass,
+                              dropdownColor: AppTheme.surfaceHigh,
+                              decoration: const InputDecoration(
+                                labelText: 'Select Class / Grade',
+                                prefixIcon: Icon(Icons.class_outlined),
                               ),
+                              items: kStudentClasses
+                                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                                  .toList(),
+                              onChanged: (v) {
+                                if (v != null) setState(() => _studentClass = v);
+                              },
                             ),
-                          ],
-                          const SizedBox(height: 16),
-                          FilledButton(
-                            onPressed: _submitting ? null : _submit,
-                            child: _submitting
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppTheme.white,
-                                    ),
-                                  )
-                                : Text(
-                                    _isSignUp
-                                        ? 'Create Account & Start Studying'
-                                        : 'Sign In to StudySprint',
-                                  ),
-                          ),
-                          const SizedBox(height: 10),
-                          OutlinedButton.icon(
-                            onPressed: () {
-                              if (widget.onDone != null) {
-                                widget.onDone!.call(null);
-                              } else {
-                                Navigator.of(context).pop();
-                              }
-                            },
-                            icon: const Icon(Icons.explore_outlined),
-                            label: const Text(
-                              'Continue as Guest / Demo (No Login Needed)',
-                            ),
-                          ),
-                          if (FocusGuardPlatform.isWebPlatform) ...[
                             const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: AppTheme.softPeach,
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: AppTheme.warmBorder),
+                            DropdownButtonFormField<String>(
+                              value: _boardOrExam,
+                              dropdownColor: AppTheme.surfaceHigh,
+                              decoration: const InputDecoration(
+                                labelText: 'Select Board / Entrance Exam',
+                                prefixIcon: Icon(Icons.menu_book_outlined),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  const Text(
-                                    'Want to block Instagram & mobile apps on Android?',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 12.5,
-                                      color: AppTheme.ink,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  OutlinedButton.icon(
-                                    onPressed: FocusGuardPlatform.downloadAndroidApk,
-                                    icon: const Icon(Icons.android, color: AppTheme.success),
-                                    label: const Text('Download Android App (.apk) — Click Here'),
-                                  ),
-                                ],
-                              ),
+                              items: kBoardsAndExams
+                                  .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                                  .toList(),
+                              onChanged: (v) {
+                                if (v != null) setState(() => _boardOrExam = v);
+                              },
                             ),
                           ],
                         ],
                       ),
                     ),
+                    const SizedBox(height: 14),
+
+                    if (_serverError != null)
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2B1215),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppTheme.danger),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.error_outline, color: AppTheme.danger, size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _serverError!,
+                                style: const TextStyle(
+                                  color: AppTheme.crispWhite,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    FilledButton.icon(
+                      onPressed: _submitting ? null : _submit,
+                      icon: _submitting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppTheme.ctaInk,
+                              ),
+                            )
+                          : Icon(_isSignUp ? Icons.rocket_launch_outlined : Icons.login_rounded),
+                      label: Text(
+                        _submitting
+                            ? 'Please wait...'
+                            : _isSignUp
+                                ? 'Create Account & Start Studying'
+                                : 'Sign In & Sync Progress',
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        if (widget.onDone != null) {
+                          widget.onDone!(null);
+                        } else if (!widget.embedded && Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop(null);
+                        }
+                      },
+                      icon: const Icon(Icons.explore_outlined),
+                      label: const Text('Continue as Guest / Demo (No Login Needed)'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Demo Quick Fill + Download Android APK Card
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.cardDark,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppTheme.lineBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    '1-Click Demo Credentials (Judges & Testing)',
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => _fillDemoCredentials(role: 'Student'),
+                        icon: const Icon(Icons.school_outlined, size: 17),
+                        label: const Text('Fill Student Demo'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _fillDemoCredentials(role: 'Parent'),
+                        icon: const Icon(Icons.family_restroom_outlined, size: 17),
+                        label: const Text('Fill Parent Demo'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppTheme.mossyTint,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppTheme.limeBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.android_rounded, color: AppTheme.regainLime),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Want Real Instagram & Shorts App Blocking?',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13.5,
+                                  color: AppTheme.crispWhite,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Browsers cannot force-close Android apps. Download the StudySprint APK and enable Accessibility Service in Settings.',
+                          style: TextStyle(fontSize: 12, color: AppTheme.mutedGray),
+                        ),
+                        const SizedBox(height: 10),
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppTheme.crispWhite,
+                            foregroundColor: AppTheme.ctaInk,
+                          ),
+                          onPressed: () {
+                            FocusGuardPlatform.downloadAndroidApk();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Downloading StudySprint.apk — install & enable Accessibility Service in Focus -> App Shield.',
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.download_rounded),
+                          label: const Text('Download Android App (.apk)'),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
+          ],
         ),
+      ),
       ),
     );
 
     if (widget.embedded) {
-      return cardContent;
+      return AuroraMountainBackdrop(child: bodyContent);
     }
 
     return Scaffold(
-      backgroundColor: AppTheme.canvasBg,
-      appBar: AppBar(
-        title: const Text('Account · Sign In & Sign Up'),
+      backgroundColor: AppTheme.canvasBlack,
+      body: AuroraMountainBackdrop(
+        child: SafeArea(child: bodyContent),
       ),
-      body: cardContent,
     );
   }
 }

@@ -266,31 +266,17 @@ function renderAuthHtml(initialMode: "login" | "signup" = "login"): string {
   <title>StudySprint — Sign In &amp; Sign Up</title>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #fff7ed;
-      --surface: #ffffff;
-      --surface-alt: #fffbf7;
-      --border: #fed7aa;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #b83a06;
-      --accent-ink: #ffffff;
-      --error: #b91c1c;
-      --ok: #15803d;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f172a;
-        --surface: #1e293b;
-        --surface-alt: #172033;
-        --border: #9a3412;
-        --text: #f8fafc;
-        --muted: #cbd5e1;
-        --accent: #fb923c;
-        --accent-ink: #0f172a;
-        --error: #fca5a5;
-        --ok: #86efac;
-      }
+      color-scheme: dark;
+      --bg: #050505;
+      --surface: #171817;
+      --surface-alt: #111111;
+      --border: #2b2e29;
+      --text: #fcfffa;
+      --muted: #a1a69f;
+      --accent: #83d65c;
+      --accent-ink: #0d0d0d;
+      --error: #ff7b7b;
+      --ok: #83d65c;
     }
     * { box-sizing: border-box; }
     body {
@@ -574,8 +560,7 @@ function renderShareHtml(snapshot: Record<string, unknown>): string {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title>StudySprint Snapshot — ${escapeHtml(snapshot.alias)}</title>
 <style>
-  :root { color-scheme: light dark; --bg: #fff7ed; --surface: #ffffff; --border: #fed7aa; --text: #0f172a; --muted: #475569; --accent: #b83a06; --pill-bg: #ffedd5; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --surface: #1e293b; --border: #9a3412; --text: #f8fafc; --muted: #cbd5e1; --accent: #fb923c; --pill-bg: #431407; } }
+  :root { color-scheme: dark; --bg: #050505; --surface: #171817; --border: #2b2e29; --text: #fcfffa; --muted: #a1a69f; --accent: #83d65c; --pill-bg: #162312; }
   * { box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; min-height: 100dvh; padding: clamp(1rem, 4vw, 2.25rem); line-height: 1.5; }
   .card { max-width: 40rem; margin: 0 auto; background: var(--surface); border: 2px solid var(--border); border-radius: 1.25rem; padding: clamp(1.25rem, 4vw, 2rem); box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); }
@@ -621,8 +606,7 @@ function renderDownloadHtml(): string {
   <meta name="color-scheme" content="light dark">
   <title>Download StudySprint Android App (.apk)</title>
   <style>
-    :root { color-scheme: light dark; --bg: #fff7ed; --surface: #ffffff; --border: #fed7aa; --text: #0f172a; --muted: #475569; --accent: #b83a06; --accent-ink: #ffffff; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #0f172a; --surface: #1e293b; --border: #9a3412; --text: #f8fafc; --muted: #cbd5e1; --accent: #fb923c; --accent-ink: #0f172a; } }
+    :root { color-scheme: dark; --bg: #050505; --surface: #171817; --border: #2b2e29; --text: #fcfffa; --muted: #a1a69f; --accent: #83d65c; --accent-ink: #0d0d0d; }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: clamp(1rem, 4vw, 2rem); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
     main { width: min(100%, 34rem); background: var(--surface); border: 2px solid var(--border); border-radius: 1.25rem; padding: clamp(1.25rem, 4vw, 2rem); box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08); }

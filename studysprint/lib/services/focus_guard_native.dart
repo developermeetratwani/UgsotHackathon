@@ -19,6 +19,14 @@ class FocusGuardPlatform {
 
   static Future<void> exitFullscreen() async {}
 
+  static void startAmbientSoundscape(String track) {
+    if (track != 'No Music' && track.isNotEmpty) {
+      SystemSound.play(SystemSoundType.click);
+    }
+  }
+
+  static void stopAmbientSoundscape() {}
+
   static void playFocusChime({bool warning = false}) {
     SystemSound.play(SystemSoundType.click);
   }

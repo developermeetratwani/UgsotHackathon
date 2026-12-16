@@ -129,14 +129,15 @@ class _ParentTabState extends State<ParentTab> {
           // 1. Parent Header & Subscription Status
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [AppTheme.heroDarkOrange, Color(0xFFC2410C)],
+                colors: [Color(0xFF174506), AppTheme.forestDark, Color(0xFF0A1208)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: AppTheme.limeBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,23 +151,23 @@ class _ParentTabState extends State<ParentTab> {
                     const Text(
                       'Parent Progress Portal',
                       style: TextStyle(
-                        color: AppTheme.white,
+                        color: AppTheme.crispWhite,
                         fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: portal.passActive ? AppTheme.success : AppTheme.white,
-                        borderRadius: BorderRadius.circular(14),
+                        color: portal.passActive ? AppTheme.regainLime : AppTheme.crispWhite,
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         portal.passActive ? 'PARENT PASS ACTIVE' : 'PREVIEW MODE',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: portal.passActive ? AppTheme.white : AppTheme.deepOrange,
+                          color: AppTheme.ctaInk,
                         ),
                       ),
                     ),
@@ -175,7 +176,7 @@ class _ParentTabState extends State<ParentTab> {
                 const SizedBox(height: 6),
                 Text(
                   'Monitoring: ${p.name} · ${p.studentClass} · ${p.boardOrExam}',
-                  style: TextStyle(color: AppTheme.white.withValues(alpha: 0.94), fontSize: 13.5),
+                  style: const TextStyle(color: AppTheme.regainLime, fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
               ],
             ),

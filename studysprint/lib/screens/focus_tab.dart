@@ -6,6 +6,7 @@ import '../models/study_models.dart';
 import '../services/focus_guard.dart';
 import '../state/study_state.dart';
 import '../widgets/charts.dart';
+import '../widgets/rega_mascot.dart';
 
 /// Regain-inspired Focus Timer, App/Shorts Shield, Mind Dump, and Razorpay Test Pledge.
 class FocusTab extends StatefulWidget {
@@ -89,45 +90,65 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => Dialog.fullscreen(
-        backgroundColor: AppTheme.heroDarkOrange,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.shield, size: 72, color: AppTheme.white),
-                const SizedBox(height: 18),
-                Text(
-                  '${app.appName} is Shielded',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppTheme.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
+        backgroundColor: AppTheme.canvasBlack,
+        child: AuroraMountainBackdrop(
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const RegaMascot(pose: RegaPose.shielding, size: 92),
+                  const SizedBox(height: 18),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppTheme.mossyTint,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: AppTheme.limeBorder),
+                    ),
+                    child: const Text(
+                      'MINDFUL PAUSE · STRICT MODE',
+                      style: TextStyle(
+                        color: AppTheme.regainLime,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Take a deep breath. You are currently focusing on ${widget.state.timerSubject}.\nOpening ${app.appName} is blocked by StudySprint Focus Shield (+12m reclaimed!).',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppTheme.white.withValues(alpha: 0.92),
-                    fontSize: 15,
+                  const SizedBox(height: 14),
+                  Text(
+                    '${app.appName} is Shielded',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppTheme.crispWhite,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 28),
-                FilledButton.icon(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.white,
-                    foregroundColor: AppTheme.deepOrange,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Take a deep breath. You are currently focusing on ${widget.state.timerSubject}.\nOpening ${app.appName} is blocked by StudySprint Focus Shield (+12m reclaimed!).',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppTheme.mutedGray,
+                      fontSize: 14.5,
+                      height: 1.4,
+                    ),
                   ),
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Return to StudySprint'),
-                ),
-              ],
+                  const SizedBox(height: 28),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.crispWhite,
+                      foregroundColor: AppTheme.ctaInk,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    ),
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Return to StudySprint'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -232,6 +253,11 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 860;
         final timerCard = Card(
+          color: AppTheme.surfaceDark,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(color: AppTheme.limeBorder),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(18),
             child: Column(
@@ -242,23 +268,51 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Text(
-                      'Focus Lock Pomodoro',
-                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: AppTheme.mossyTint,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: AppTheme.limeBorder),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                s.focusLockEnabled ? Icons.lock : Icons.lock_open_rounded,
+                                size: 14,
+                                color: AppTheme.regainLime,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                s.focusLockEnabled ? 'Strict Mode on' : 'Strict Mode off',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12,
+                                  color: AppTheme.regainLime,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: AppTheme.softPeach,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppTheme.warmBorder),
+                        color: AppTheme.surfaceHigh,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: AppTheme.lineBorder),
                       ),
                       child: Text(
                         'Integrity ${s.sprintFocusIntegrity}%',
                         style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 12,
-                          color: AppTheme.deepOrange,
+                          color: AppTheme.crispWhite,
                         ),
                       ),
                     ),
@@ -266,26 +320,32 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
-                  width: 210,
-                  height: 210,
+                  width: 224,
+                  height: 224,
                   child: CustomPaint(
                     painter: PomodoroRingPainter(progress: progress, active: s.timerRunning),
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          RegaMascot(
+                            pose: s.timerRunning ? RegaPose.shielding : RegaPose.studying,
+                            size: 44,
+                          ),
+                          const SizedBox(height: 4),
                           Text(
                             _formatClock(s.remainingSeconds),
                             style: const TextStyle(
-                              fontSize: 38,
+                              fontSize: 36,
                               fontWeight: FontWeight.w900,
                               letterSpacing: -1,
+                              color: AppTheme.crispWhite,
                             ),
                           ),
                           Text(
-                            s.timerRunning ? 'Shield Active' : 'Ready to Sprint',
+                            s.timerRunning ? 'Shield Active' : 'Focus Timer',
                             style: const TextStyle(
-                              color: AppTheme.deepOrange,
+                              color: AppTheme.regainLime,
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
@@ -309,8 +369,70 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                   }).toList(),
                 ),
                 const SizedBox(height: 12),
+                // Regain Focus Music Soundscapes Bar
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.cardDark,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppTheme.lineBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.headphones_rounded,
+                              size: 16, color: AppTheme.regainLime),
+                          const SizedBox(width: 6),
+                          const Expanded(
+                            child: Text(
+                              'Focus Soundscapes',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              s.soundscape,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppTheme.regainLime,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: const [
+                          'No Music',
+                          'Lofi Calm',
+                          'Deep Focus',
+                          'Rain Noise',
+                          'Binaural 40Hz',
+                        ].map((track) {
+                          final selected = s.soundscape == track;
+                          return ChoiceChip(
+                            label: Text(track, style: const TextStyle(fontSize: 11.5)),
+                            selected: selected,
+                            onSelected: (_) => s.previewSoundscape(track),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   value: subjects.contains(s.timerSubject) ? s.timerSubject : subjects.first,
+                  dropdownColor: AppTheme.surfaceHigh,
                   isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Sprint Subject'),
                   items: subjects
@@ -488,13 +610,13 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: _androidAccessibility && (s.alwaysShieldApps || s.timerRunning)
-                              ? const Color(0xFFECFDF5)
-                              : const Color(0xFFFEF2F2),
+                              ? AppTheme.mossyTint
+                              : const Color(0xFF281214),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: _androidAccessibility && (s.alwaysShieldApps || s.timerRunning)
-                                ? const Color(0xFF86EFAC)
-                                : AppTheme.warmBorder,
+                                ? AppTheme.regainLime
+                                : AppTheme.danger.withValues(alpha: 0.45),
                           ),
                         ),
                         child: Column(
@@ -572,12 +694,58 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                       value: s.alwaysShieldApps,
                       onChanged: (v) => s.setAlwaysShieldApps(v),
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Block Reels & YouTube Shorts',
-                          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                      value: s.data.blockShortsAndReels,
-                      onChanged: (v) => s.setBlockShorts(v),
+                    // Regain YouTube Study Mode 3-Toggle Card
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.only(bottom: 10),
+                      decoration: BoxDecoration(
+                        color: AppTheme.surfaceHigh,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppTheme.lineBorder),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.play_circle_filled,
+                                  size: 18, color: AppTheme.danger),
+                              SizedBox(width: 6),
+                              Text(
+                                'YouTube Study Mode',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                            title: const Text('Block Reels & YouTube Shorts',
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                            value: s.data.blockShortsAndReels,
+                            onChanged: (v) => s.setBlockShorts(v),
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                            title: const Text('Block Homepage Feed',
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                            value: s.blockYtHomepage,
+                            onChanged: s.setBlockYtHomepage,
+                          ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            dense: true,
+                            title: const Text('Only Study Channels',
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                            value: s.onlyStudyChannels,
+                            onChanged: s.setOnlyStudyChannels,
+                          ),
+                        ],
+                      ),
                     ),
                     const Divider(),
                     ...s.data.blockedApps.map((app) => MergeSemantics(
