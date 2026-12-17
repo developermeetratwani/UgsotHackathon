@@ -11,7 +11,7 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="StudySprint">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
@@ -21,6 +21,32 @@
 
   <title>StudySprint — Smart Study Planner</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #050505;
+      color: #FCFFFA;
+      overflow: hidden;
+    }
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 50% 25%, #132D09 0%, #050505 60%);
+      transition: opacity 220ms ease-out;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    #app-splash img {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      border: 1px solid #335B22;
+    }
+  </style>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
     window._deferredInstallPrompt = null;
@@ -35,9 +61,19 @@
       window._deferredInstallPrompt = null;
       return true;
     };
+    window.addEventListener('flutter-first-frame', () => {
+      const splash = document.getElementById('app-splash');
+      if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => splash.remove(), 260);
+      }
+    });
   </script>
 </head>
 <body>
+  <div id="app-splash" aria-hidden="true">
+    <img src="icons/Icon-192.png" alt="" />
+  </div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

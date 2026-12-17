@@ -364,13 +364,18 @@ class OverviewTab extends StatelessWidget {
                         value: '${(m.progressRatio * 100).round()}%',
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(10),
-                          child: LinearProgressIndicator(
-                            value: m.progressRatio,
-                            minHeight: 14,
-                            backgroundColor: AppTheme.softPeach,
-                            color: m.progressRatio >= 1.0
-                                ? AppTheme.success
-                                : AppTheme.primaryOrange,
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: m.progressRatio),
+                            duration: const Duration(milliseconds: 420),
+                            curve: Curves.easeOutCubic,
+                            builder: (_, val, __) => LinearProgressIndicator(
+                              value: val,
+                              minHeight: 14,
+                              backgroundColor: AppTheme.softPeach,
+                              color: m.progressRatio >= 1.0
+                                  ? AppTheme.success
+                                  : AppTheme.primaryOrange,
+                            ),
                           ),
                         ),
                       ),

@@ -307,34 +307,36 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                   ],
                 ),
                 const SizedBox(height: 16),
-                SizedBox(
-                  width: 224,
-                  height: 224,
-                  child: CustomPaint(
-                    painter: PomodoroRingPainter(progress: progress, active: s.timerRunning),
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _formatClock(s.remainingSeconds),
-                            style: const TextStyle(
-                              fontSize: 42,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -1.2,
-                              color: AppTheme.crispWhite,
+                RepaintBoundary(
+                  child: SizedBox(
+                    width: 224,
+                    height: 224,
+                    child: CustomPaint(
+                      painter: PomodoroRingPainter(progress: progress, active: s.timerRunning),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _formatClock(s.remainingSeconds),
+                              style: const TextStyle(
+                                fontSize: 42,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -1.2,
+                                color: AppTheme.crispWhite,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            s.timerRunning ? 'Focusing' : 'Focus Timer',
-                            style: const TextStyle(
-                              color: AppTheme.brandLime,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12.5,
+                            const SizedBox(height: 4),
+                            Text(
+                              s.timerRunning ? 'Focusing' : 'Focus Timer',
+                              style: const TextStyle(
+                                color: AppTheme.brandLime,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12.5,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -410,27 +412,33 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                           );
                         }).toList(),
                       ),
-                      if (s.soundscape != 'No Music') ...[
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            const Icon(Icons.volume_up_rounded,
-                                size: 17, color: AppTheme.brandLime),
-                            Expanded(
-                              child: Slider(
-                                value: s.soundscapeVolume,
-                                min: 0.1,
-                                max: 1.0,
-                                onChanged: s.setSoundscapeVolume,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: () => s.previewSoundscape('No Music'),
-                              child: const Text('Stop'),
-                            ),
-                          ],
-                        ),
-                      ],
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        child: s.soundscape != 'No Music'
+                            ? Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.volume_up_rounded,
+                                        size: 17, color: AppTheme.brandLime),
+                                    Expanded(
+                                      child: Slider(
+                                        value: s.soundscapeVolume,
+                                        min: 0.1,
+                                        max: 1.0,
+                                        onChanged: s.setSoundscapeVolume,
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => s.previewSoundscape('No Music'),
+                                      child: const Text('Stop'),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ],
                   ),
                 ),

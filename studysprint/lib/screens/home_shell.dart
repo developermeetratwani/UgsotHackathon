@@ -181,7 +181,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Widget _buildBody(bool isWide) {
     final s = widget.state;
-    return switch (_tabIndex) {
+    final page = switch (_tabIndex) {
       0 => OverviewTab(
           state: s,
           onOpenAddSession: () => _openSessionSheet(),
@@ -223,6 +223,28 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           },
         ),
     };
+
+    return RepaintBoundary(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 210),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.014),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        ),
+        child: KeyedSubtree(
+          key: ValueKey<int>(_tabIndex),
+          child: page,
+        ),
+      ),
+    );
   }
 
   @override

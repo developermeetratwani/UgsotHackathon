@@ -236,20 +236,22 @@ class FocusBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -0.7),
-          radius: 1.15,
-          colors: [
-            Color(0xFF132D09),
-            Color(0xFF081006),
-            AppTheme.canvasBlack,
-          ],
-          stops: [0.0, 0.45, 1.0],
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.7),
+            radius: 1.15,
+            colors: [
+              Color(0xFF132D09),
+              Color(0xFF081006),
+              AppTheme.canvasBlack,
+            ],
+            stops: [0.0, 0.45, 1.0],
+          ),
         ),
+        child: child,
       ),
-      child: child,
     );
   }
 }

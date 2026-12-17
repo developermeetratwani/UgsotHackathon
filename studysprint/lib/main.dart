@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'core/app_theme.dart';
@@ -10,6 +12,24 @@ Future<void> main() async {
   final state = StudyState();
   await state.init();
   runApp(StudySprintApp(state: state));
+}
+
+class _SmoothScrollBehavior extends MaterialScrollBehavior {
+  const _SmoothScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const <PointerDeviceKind>{
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.unknown,
+      };
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
+  }
 }
 
 class StudySprintApp extends StatefulWidget {
@@ -33,32 +53,50 @@ class _StudySprintAppState extends State<StudySprintApp> {
       title: 'StudySprint — Smart Study Planner',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.buildTheme(),
+      scrollBehavior: const _SmoothScrollBehavior(),
       home: ListenableBuilder(
         listenable: widget.state,
         builder: (context, _) {
           final isLoggedIn = widget.state.data.profile.isLoggedIn;
-          if (!isLoggedIn && !_enteredAsGuest) {
-            return AuthScreen(
-              state: widget.state,
-              initialSignUp: startWithSignUp,
-              onDone: (role) {
-                if (!mounted) return;
-                setState(() {
-                  if (role == null) {
-                    _enteredAsGuest = true;
-                  }
-                });
-              },
-            );
-          }
+          final showHome = isLoggedIn || _enteredAsGuest;
 
-          return HomeShell(
-            state: widget.state,
-            initialTabIndex: widget.state.data.profile.role == 'Parent' ? 6 : 0,
-            onRequestAuth: () {
-              if (!mounted) return;
-              setState(() => _enteredAsGuest = false);
-            },
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 260),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.015),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: !showHome
+                ? AuthScreen(
+                    key: const ValueKey<String>('auth_landing'),
+                    state: widget.state,
+                    initialSignUp: startWithSignUp,
+                    onDone: (role) {
+                      if (!mounted) return;
+                      setState(() {
+                        if (role == null) {
+                          _enteredAsGuest = true;
+                        }
+                      });
+                    },
+                  )
+                : HomeShell(
+                    key: const ValueKey<String>('home_shell'),
+                    state: widget.state,
+                    initialTabIndex: widget.state.data.profile.role == 'Parent' ? 6 : 0,
+                    onRequestAuth: () {
+                      if (!mounted) return;
+                      setState(() => _enteredAsGuest = false);
+                    },
+                  ),
           );
         },
       ),

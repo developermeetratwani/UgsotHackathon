@@ -136,11 +136,16 @@ class _SubjectHoursChartState extends State<SubjectHoursChart> {
                         const SizedBox(height: 6),
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: ratio,
-                            minHeight: 11,
-                            backgroundColor: AppTheme.softPeach,
-                            color: AppTheme.primaryOrange,
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween<double>(begin: 0, end: ratio),
+                            duration: const Duration(milliseconds: 380),
+                            curve: Curves.easeOutCubic,
+                            builder: (_, animatedVal, __) => LinearProgressIndicator(
+                              value: animatedVal,
+                              minHeight: 11,
+                              backgroundColor: AppTheme.softPeach,
+                              color: AppTheme.primaryOrange,
+                            ),
                           ),
                         ),
                       ],
@@ -344,9 +349,11 @@ class _ConfidenceTrendChartState extends State<ConfidenceTrendChart> {
                       value:
                           '${filtered.length} sessions, latest ${filtered.last.confidence} out of 5',
                       child: ExcludeSemantics(
-                        child: CustomPaint(
-                          painter: _LineChartPainter(
-                            values: filtered.map((e) => e.confidence.toDouble()).toList(),
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: _LineChartPainter(
+                              values: filtered.map((e) => e.confidence.toDouble()).toList(),
+                            ),
                           ),
                         ),
                       ),

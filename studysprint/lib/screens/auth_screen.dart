@@ -265,9 +265,13 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                       SegmentedButton<bool>(
                         segments: const [
                           ButtonSegment(value: false, label: Text('Sign In')),
@@ -512,6 +516,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ],
                   ),
                 ),
+              ),
               ),
               const SizedBox(height: 12),
 
