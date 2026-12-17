@@ -467,24 +467,42 @@ class _GroupsTabState extends State<GroupsTab> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  ...group.messages.reversed.take(8).map((msg) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text.rich(
-                          TextSpan(
-                            style: const TextStyle(fontSize: 12.5, color: AppTheme.ink),
-                            children: [
-                              TextSpan(
-                                text: '[${msg.timestamp}] ${msg.author}: ',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.deepOrange,
-                                ),
-                              ),
-                              TextSpan(text: msg.text),
-                            ],
+                  ...group.messages.reversed.take(8).map((msg) {
+                    final mine = msg.author == s.data.profile.name;
+                    return Align(
+                      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: mine ? AppTheme.mossyTint : AppTheme.cardDark,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: mine ? AppTheme.limeBorder : AppTheme.lineBorder,
                           ),
                         ),
-                      )),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${msg.author} · ${msg.timestamp}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: mine ? AppTheme.brandLime : AppTheme.mutedInk,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              msg.text,
+                              style: const TextStyle(fontSize: 13, color: AppTheme.crispWhite),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ],
               ),
             ),

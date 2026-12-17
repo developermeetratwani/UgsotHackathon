@@ -6,6 +6,7 @@ import '../services/focus_guard.dart';
 import '../state/study_state.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/charts.dart';
+import '../widgets/premium_ui.dart';
 
 /// Focus Timer, App Shield, Soundscapes, Mind Dump, and Focus Pledge.
 class FocusTab extends StatefulWidget {
@@ -320,9 +321,10 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                             Text(
                               _formatClock(s.remainingSeconds),
                               style: const TextStyle(
-                                fontSize: 42,
+                                fontSize: 44,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: -1.2,
+                                letterSpacing: -1.4,
+                                fontFeatures: [FontFeature.tabularFigures()],
                                 color: AppTheme.crispWhite,
                               ),
                             ),
@@ -749,6 +751,15 @@ class _FocusTabState extends State<FocusTab> with WidgetsBindingObserver {
                                       Text(
                                         '${app.category} · ${app.usedMinutesToday}/${app.dailyLimitMinutes}m today',
                                         style: const TextStyle(fontSize: 12, color: AppTheme.mutedInk),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      UsageMeterBar(
+                                        ratio: app.dailyLimitMinutes == 0
+                                            ? 0
+                                            : app.usedMinutesToday / app.dailyLimitMinutes,
+                                        color: app.usedMinutesToday >= app.dailyLimitMinutes
+                                            ? AppTheme.danger
+                                            : AppTheme.brandLime,
                                       ),
                                     ],
                                   ),

@@ -5,6 +5,8 @@ import '../core/app_theme.dart';
 import '../core/date_utils.dart';
 import '../services/focus_guard.dart';
 import '../state/study_state.dart';
+import '../widgets/brand_logo.dart';
+import '../widgets/premium_ui.dart';
 
 /// Dedicated Parent Portal: Progress Overview, Razorpay Test Mode Pass, and Reward Goals.
 class ParentTab extends StatefulWidget {
@@ -133,56 +135,69 @@ class _ParentTabState extends State<ParentTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. Parent Header & Subscription Status
-          Container(
-            width: double.infinity,
+          GlassCard(
+            featured: true,
+            borderRadius: 22,
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF174506), AppTheme.forestDark, Color(0xFF0A1208)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppTheme.limeBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 6,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const Text(
-                      'Parent Progress Portal',
-                      style: TextStyle(
-                        color: AppTheme.crispWhite,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
+                UserAvatar(
+                  name: p.name,
+                  avatarData: p.avatarData,
+                  size: 48,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          const Text(
+                            'Parent Progress Portal',
+                            style: TextStyle(
+                              color: AppTheme.crispWhite,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: portal.passActive ? AppTheme.brandLime : AppTheme.crispWhite,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              portal.passActive ? 'PASS ACTIVE' : 'PREVIEW',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.ctaInk,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: portal.passActive ? AppTheme.brandLime : AppTheme.crispWhite,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        portal.passActive ? 'PARENT PASS ACTIVE' : 'PREVIEW MODE',
+                      const SizedBox(height: 4),
+                      Text(
+                        '${p.name} · ${p.studentClass} · ${p.boardOrExam}',
                         style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.ctaInk,
+                          color: AppTheme.brandLime,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  '${p.name} · ${p.studentClass} · ${p.boardOrExam}',
-                  style: const TextStyle(color: AppTheme.brandLime, fontSize: 13.5, fontWeight: FontWeight.w600),
+                const SizedBox(width: 10),
+                GoalRadialRing(
+                  ratio: m.progressRatio,
+                  label: '${(m.progressRatio * 100).round()}%',
+                  size: 56,
                 ),
               ],
             ),

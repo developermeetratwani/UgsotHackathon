@@ -326,13 +326,55 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     color: _tabIndex == 6 ? AppTheme.brandLime : AppTheme.crispWhite,
                   ),
                 ),
-              ],
-              IconButton(
-                tooltip: 'Take Topic Quiz',
-                onPressed: () => _openTopicQuiz(s.timerSubject, s.timerTopic),
-                icon: const Icon(Icons.quiz_outlined, color: AppTheme.crispWhite),
-              ),
-              if (isWide || !profile.isLoggedIn)
+                PopupMenuButton<String>(
+                  tooltip: 'More options',
+                  color: AppTheme.surfaceHigh,
+                  icon: const Icon(Icons.more_vert, color: AppTheme.crispWhite),
+                  onSelected: (choice) {
+                    if (choice == 'quiz') {
+                      _openTopicQuiz(s.timerSubject, s.timerTopic);
+                    } else if (choice == 'profile') {
+                      _openProfileSheet();
+                    } else if (choice == 'auth') {
+                      _openAuthScreen(initialSignUp: !profile.isLoggedIn);
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                      value: 'quiz',
+                      child: ListTile(
+                        leading: Icon(Icons.quiz_outlined, color: AppTheme.brandLime),
+                        title: Text('Take Topic Quiz'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'profile',
+                      child: ListTile(
+                        leading: Icon(Icons.school_outlined, color: AppTheme.brandLime),
+                        title: Text('Class & Profile'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'auth',
+                      child: ListTile(
+                        leading: Icon(
+                          profile.isLoggedIn ? Icons.verified_user : Icons.login,
+                          color: AppTheme.brandLime,
+                        ),
+                        title: Text(profile.isLoggedIn ? 'Account' : 'Sign In / Sign Up'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
+              ] else ...[
+                IconButton(
+                  tooltip: 'Take Topic Quiz',
+                  onPressed: () => _openTopicQuiz(s.timerSubject, s.timerTopic),
+                  icon: const Icon(Icons.quiz_outlined, color: AppTheme.crispWhite),
+                ),
                 IconButton(
                   tooltip: profile.isLoggedIn ? 'Account Settings' : 'Sign In or Sign Up',
                   onPressed: () => _openAuthScreen(initialSignUp: !profile.isLoggedIn),
@@ -341,7 +383,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     color: profile.isLoggedIn ? AppTheme.brandLime : AppTheme.crispWhite,
                   ),
                 ),
-              const SizedBox(width: 4),
+                const SizedBox(width: 4),
+              ],
             ],
           ),
           body: isWide

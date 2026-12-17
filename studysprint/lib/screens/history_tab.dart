@@ -5,6 +5,7 @@ import '../core/date_utils.dart';
 import '../models/study_models.dart';
 import '../services/focus_guard.dart';
 import '../state/study_state.dart';
+import '../widgets/premium_ui.dart';
 import '../widgets/session_editor_sheet.dart';
 
 /// Saved History (F2), Edit/Delete (F3), Filter & Search (F4), and CSV Export.
@@ -318,20 +319,9 @@ class _HistoryTabState extends State<HistoryTab> {
                             '${StudyDateUtils.formatFriendly(session.date, widget.state.todayIso)} (${session.date})',
                             style: const TextStyle(fontSize: 12, color: AppTheme.mutedInk),
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: confColor.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              'Confidence ${session.confidence}/5',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: confColor,
-                              ),
-                            ),
+                          ConfidenceDotBar(
+                            confidence: session.confidence,
+                            accent: confColor,
                           ),
                           if (session.tag != 'None')
                             Container(

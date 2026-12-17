@@ -8,6 +8,7 @@ import '../services/focus_guard.dart';
 import '../state/study_state.dart';
 import '../widgets/brand_logo.dart';
 import '../widgets/charts.dart';
+import '../widgets/premium_ui.dart';
 
 class OverviewTab extends StatelessWidget {
   const OverviewTab({
@@ -160,27 +161,15 @@ class OverviewTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
               ],
-              // Weekly Study Hero
-              Container(
-                width: double.infinity,
+              // Weekly Study Hero with Live Radial Ring
+              GlassCard(
+                featured: true,
+                borderRadius: 22,
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF174506), AppTheme.forestDark, Color(0xFF0A1208)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: AppTheme.limeBorder),
-                ),
-                child: Wrap(
-                  spacing: 14,
-                  runSpacing: 12,
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Semantics(
                           button: true,
@@ -191,12 +180,12 @@ class OverviewTab extends StatelessWidget {
                             child: UserAvatar(
                               name: state.data.profile.name,
                               avatarData: state.data.profile.avatarData,
-                              size: 48,
+                              size: 50,
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
-                        Flexible(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -206,11 +195,13 @@ class OverviewTab extends StatelessWidget {
                                   color: AppTheme.crispWhite,
                                   fontSize: 20,
                                   fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.3,
                                 ),
                               ),
                               const SizedBox(height: 3),
                               Text(
                                 '${state.data.profile.name} · ${state.data.profile.studentClass} · ${state.data.profile.boardOrExam}',
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: AppTheme.brandLime,
                                   fontWeight: FontWeight.w700,
@@ -220,8 +211,15 @@ class OverviewTab extends StatelessWidget {
                             ],
                           ),
                         ),
+                        const SizedBox(width: 10),
+                        GoalRadialRing(
+                          ratio: m.progressRatio,
+                          label: '${(m.progressRatio * 100).round()}%',
+                          size: 62,
+                        ),
                       ],
                     ),
+                    const SizedBox(height: 14),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

@@ -4,6 +4,7 @@ import '../core/app_theme.dart';
 import '../core/date_utils.dart';
 import '../core/validators.dart';
 import '../state/study_state.dart';
+import '../widgets/premium_ui.dart';
 
 /// Spaced Repetition Queue, AI Topic Quiz Practice, Exam Countdowns, Syllabus Tree, and Timetable.
 class PlanTab extends StatefulWidget {
@@ -510,6 +511,12 @@ class _PlanTabState extends State<PlanTab> {
                 children: [
                   Row(
                     children: [
+                      GoalRadialRing(
+                        ratio: syllabusPct / 100.0,
+                        label: '$syllabusPct%',
+                        size: 52,
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -519,7 +526,7 @@ class _PlanTabState extends State<PlanTab> {
                               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                             ),
                             Text(
-                              '$completedCount/${syllabus.length} chapters done ($syllabusPct%)',
+                              '$completedCount of ${syllabus.length} chapters',
                               style: const TextStyle(fontSize: 12, color: AppTheme.mutedInk),
                             ),
                           ],
@@ -528,7 +535,7 @@ class _PlanTabState extends State<PlanTab> {
                       OutlinedButton.icon(
                         onPressed: () => _showAddChapterDialog(context),
                         icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Add Chapter'),
+                        label: const Text('Add'),
                       ),
                     ],
                   ),
