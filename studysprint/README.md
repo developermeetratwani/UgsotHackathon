@@ -1,17 +1,17 @@
 <div align="center">
-  <img src="assets/images/logo.jpg" alt="StudySprint Logo" width="108" height="108" style="border-radius: 22px;" />
-  <h1>StudySprint</h1>
+  <img src="../docs/branding/studysprint-wordmark.svg" alt="StudySprint Brand Wordmark" width="520" />
+  <br /><br />
   <p><strong>Offline-First Study Planner, AI Topic Coach, Native Android APK Shield &amp; Chrome MV3 Extension</strong></p>
   <p>
     <a href="https://studysprint.developermeetratwani.workers.dev">Live Web App</a> &bull;
     <a href="https://studysprint.developermeetratwani.workers.dev/download">Android APK (v1.0.6+7)</a> &bull;
-    <a href="../README.md">Complete Architecture, MVP List &amp; Diagrams (Root README.md)</a>
+    <a href="../README.md">Full Architecture, Diagrams, MVP Checklist &amp; Function Docs (Root README.md)</a>
   </p>
 </div>
 
 ---
 
-For the complete MVP &amp; extended features list, senior-level system architecture Mermaid diagrams, REST/KV data contracts, ATS competency matrix, and verified test results, see the root [`README.md`](../README.md).
+For the complete MVP &amp; extended features list, brand showcase gallery, Mermaid diagrams, module-by-module engineering reference, REST/KV data contracts, ATS competency matrix, and verified test results, see the root [`README.md`](../README.md).
 
 ## Developer Quickstart
 

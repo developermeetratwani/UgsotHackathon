@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="StudySprint Chrome MV3 Shield Emblem">
+  <defs>
+    <linearGradient id="extBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#132D09" />
+      <stop offset="100%" stop-color="#050505" />
+    </linearGradient>
+    <linearGradient id="extRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A3E882" />
+      <stop offset="100%" stop-color="#83D65C" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#extBg)" stroke="#335B22" stroke-width="2" />
+  <circle cx="64" cy="64" r="38" fill="none" stroke="url(#extRing)" stroke-width="5" />
+  <circle cx="64" cy="64" r="24" fill="#081106" stroke="#335B22" stroke-width="2" />
+  <path d="M51 64l9 9 18-19" fill="none" stroke="#83D65C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="42" y="18" width="44" height="14" rx="7" fill="#171817" stroke="#83D65C" stroke-width="1.5" />
+  <circle cx="52" cy="25" r="2.5" fill="#83D65C" />
+  <circle cx="64" cy="25" r="2.5" fill="#FCFFFA" />
+  <circle cx="76" cy="25" r="2.5" fill="#83D65C" />
+</svg>
