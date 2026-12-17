@@ -1,10 +1,18 @@
 {
   "manifest_version": 3,
   "name": "StudySprint Focus Blocker",
-  "version": "1.0.0",
-  "description": "Regain-style website and YouTube Shorts blocker synced with StudySprint Focus Lock.",
+  "version": "1.0.6",
+  "description": "Distraction-blocking website and YouTube Shorts / Instagram Reels shield synced with StudySprint Focus Lock.",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "permissions": ["tabs", "storage", "alarms"],
-  "host_permissions": ["http://localhost:4000/*"],
+  "host_permissions": [
+    "http://localhost:4000/*",
+    "https://studysprint.developermeetratwani.workers.dev/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
