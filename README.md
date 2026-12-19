@@ -78,7 +78,7 @@ StudySprint enforces a unified dark-forest &amp; electric-lime design system (`#
    - [3.1 Core Academic &amp; Validation MVPs (`F1–F6`)](#31-core-academic--validation-mvps-f1f6)
    - [3.2 All 7 Custom Data Visualizations, Graphs &amp; Progress Gauges](#32-all-7-custom-data-visualizations-graphs--progress-gauges)
    - [3.3 Native Android APK Blocker &amp; Chrome MV3 Extension Suite](#33-native-android-apk-blocker--chrome-mv3-extension-suite)
-   - [3.4 Screen-by-Screen Deep Feature Inventory (All 8 Screens &amp; Modals)](#34-screen-by-screen-deep-feature-inventory)
+   - [3.4 Deep-Dive Product &amp; Engineering Specs for All 28 Implemented MVPs (`MVP-01` to `MVP-28`)](#34-deep-dive-product--engineering-specs-for-all-28-implemented-mvps-mvp-01-to-mvp-28)
    - [3.5 Offline Procedural Ambient Soundscape DSP Engine](#35-offline-procedural-ambient-soundscape-dsp-engine)
    - [3.6 AI Coach, Class/Board Quiz Engine, Social Squads &amp; Parent Portal](#36-ai-coach-classboard-quiz-engine-social-squads--parent-portal)
    - [3.7 Razorpay Test Mode Checkout, Focus Coins &amp; Account Avatar System](#37-razorpay-test-mode-checkout-focus-coins--account-avatar-system)
@@ -368,52 +368,124 @@ StudySprint renders **7 custom, responsive, WCAG-accessible charts and meters** 
 
 ---
 
-### 3.4 Screen-by-Screen Deep Feature Inventory (All 8 Screens &amp; Smallest UX Details)
+### 3.4 Deep-Dive Product &amp; Engineering Specs for All 28 Implemented MVPs (`MVP-01` to `MVP-28`)
 
-* **1. `AuthScreen` (`studysprint/lib/screens/auth_screen.dart` &amp; SSR `/auth`, `/login`, `/signup`)**:
-  * **Sign In / Sign Up Segmented Toggle**, optional full name + academic profile fields (`Role`: `Student` vs `Parent`, `Class`: `Class 6..12` &amp; `Dropper / College`, `Board / Exam`: `CBSE`, `ICSE`, `State Board`, `JEE (Main & Adv)`, `NEET UG`, `CUET`, `Olympiad / NTSE`).
-  * **Profile Avatar Picker** right inside Sign Up (`AvatarPickerRow`: camera/gallery photo upload or 5 preset palettes).
-  * **Real-Time Password Strength Meter** + accessible **Show/Hide Password** toggle + inline email/length validators.
-  * **Zero-Friction Guest/Demo Mode**: `Continue as Guest / Demo (No Login Needed)` + direct 1-click `Student` demo or `Parent` demo entry (Parent login/demo automatically deep-links to `ParentTab`) + inline `Download Android App (.apk)` button on web.
-* **2. `HomeShell` (`studysprint/lib/screens/home_shell.dart` &amp; `lib/main.dart`)**:
-  * Smooth `BouncingScrollPhysics` + universal pointer drag physics across mouse, touch, trackpad, and stylus (`_SmoothScrollBehavior`).
-  * Responsive layout switching automatically between desktop **`NavigationRail` (`&gt;= 880px`)** and mobile **5-tab `NavigationBar`** (`Overview`, `Focus`, `History`, `Plan`, `Groups`), keeping overflow-free AppBar shortcuts (`+` quick log, `Coach`, `Parent Portal`, compact `PopupMenuButton` on narrow screens, interactive `Class · Board` chip, `UserAvatar` button, and `Account` button).
-  * `WidgetsBindingObserver` detects app pause/backgrounding during active sprints and increments `recordDistractionSwitch()`.
-  * Supports URL deep-linking (`?page=login`, `?page=signup`, and `?group=CODE`).
-* **3. `OverviewTab` (`studysprint/lib/screens/overview_tab.dart`)**:
-  * Conditional Demo Mode prompt strip (`Sign In`, `Sign Up`, `Download APK`).
-  * Featured `GlassCard` Hero (`Weekly Study Pulse` + clickable `UserAvatar` + animated `GoalRadialRing` + quick buttons: `Log Session`, `Class / Exam`, `Login`, `Quiz &lt;WeakestSubject&gt;`).
-  * 4-card KPI Wrap Grid (`Last 7 Days`, clickable `Weekly Goal`, `Weakest Subject`, `Study Streak` with `Focus Integrity %`).
-  * `Smart Alerts` section with color-coded left bars and 1-tap `Revise` triggers, `Weekly Study Goal Progress` animated bar (`Edit Goal`), and responsive chart grid (`SubjectHoursChart`, `DailyStudyChart`, `ConfidenceTrendChart`).
-* **4. `FocusTab` (`studysprint/lib/screens/focus_tab.dart`)**:
-  * `Strict Mode` vs `Flexible Mode` status chip, `224x224` `PomodoroRingPainter` dial, `15m / 25m / 45m / 50m` presets, **Focus Soundscapes** (`No Music`, `Lofi Chords`, `Soft Rain`, `Forest Wind`, `Deep Focus 40Hz`, `White Noise`) + animated Volume Slider + `Stop` button, Sprint Subject selector, `Focus Lock` switch, live switch counter + `Test Switch Alert`, sprint confidence picker (`1–5`) + `Log Sprint`.
-  * **Focus &amp; App Shield Card**: Reclaimed-time counter (`minutesReclaimed` `"saved"` chip), live Android permission diagnostic readout, `Always-On App Blocker` switch (locks apps even when Pomodoro timer is paused), **YouTube Study Mode** (3 toggles: `Block Reels & YouTube Shorts`, `Block Homepage Feed`, `Only Study Channels`), 5 default distraction rules (`Instagram 14/20m`, `YouTube Shorts 18/25m`, `Snapchat 9/15m`, `WhatsApp 22/45m`, `Mobile Games / Reels 0/15m`) with `UsageMeterBar`, **per-app Shield Preview button** opening a `Dialog.fullscreen` block screen mockup (`simulateBlockedAttempt`), and custom app/domain adder.
-  * **Mind Dump Scratchpad (`Park Distractions`)**: Write tempting thoughts mid-sprint and mark them off post-sprint.
-  * **Weekly Focus Pledge (`₹50 / ₹100 / ₹250 Test Mode`)**: Razorpay Test order creation -> `+50 Focus Coins` on activation -> `+100 Focus Coins` claimable on completion.
-* **5. `HistoryTab` (`studysprint/lib/screens/history_tab.dart`)**:
-  * Search bar, Subject dropdown, Concept/Tag dropdown (including smart `Weak Concepts` filter), `From Date` / `To Date` inputs, `All / Last 7 Days / Last 30 Days` presets, `Clear Filters`, RFC-safe `Export CSV`, newest-first session cards showing friendly relative date (`Today`, `Yesterday`, `D Mon YYYY`), `ConfidenceDotBar`, Concept Tag pill, `Focus Integrity %`, and `Quiz` / `Edit` / `Delete` (`Undo` Snackbar) actions.
-* **6. `PlanTab` (`studysprint/lib/screens/plan_tab.dart`)**:
-  * **AI Topic Practice Quiz Launcher** (pre-filled with student `Class · Board`, Subject dropdown, optional Topic input, `Start Practice Test` modal).
-  * **Spaced Repetition Revision Queue** (`Overdue Xd`, `Due Today`, `In Xd` badges computed from latest session confidence + `Revise` jump button).
-  * **Exam Countdowns** (date-validated future/today `ExamTarget` builder with days-left circle badge &amp; daily target minutes).
-  * **Subject → Chapter Syllabus Tree** (`GoalRadialRing` % completed, per-chapter checkbox that **automatically launches `TopicQuizDialog` when marking a chapter completed!**, `1★–5★` confidence selector, `Quiz` trigger, add/delete chapter).
-  * **Weekly Study Timetable (Planned vs Actual)** (`Mon–Sun` target chips + per-subject 7-day Actual vs Planned `LinearProgressIndicator`).
-* **7. `GroupsTab` (`studysprint/lib/screens/groups_tab.dart`)**:
-  * Group banner showing code, member count, combined weekly study minutes &amp; target progress bar, **WhatsApp invite (`wa.me` / `com.whatsapp`)**, **OS Share Sheet**, `New Group` modal, `Join Friend's Group Code` input + URL `?group=CODE` handling.
-  * **Live Study Room (`_StudyRoomPodium` + Leaderboard)**: Animated-style podium displaying Top 3 (`#2` left, `#1` trophy crown center, `#3` right), live green `X studying now` counter pill, ranked leaderboard (`points = weeklyMinutes + quizAvgPercent*2 + streakDays*15`) showing `UserAvatar`, `Studying Now` badge, and `Update Rank` sync.
-  * **Study Together Check-ins**: 3 1-tap quick check-in chips + custom chat input rendering right/left aligned speech bubbles.
-* **8. `CoachTab` &amp; `ParentTab` (`studysprint/lib/screens/coach_tab.dart`, `parent_tab.dart`)**:
-  * `CoachTab`: Instant deterministic next-session recommendation + `Start Xm <Subject>`, Groq LLaMA-3.3-70B interactive AI prompt (`aria`/live-region container), **Study Streak &amp; 5 Mastery Badges** (`First Sprint`, `3-Day Consistency`, `Weekly Target Hit`, `Deep Focus Guard`, `Comeback Kid`) + `focusCoins` balance, **Read-Only Share Link** generator (`/share/:shareId`) with WhatsApp/Share/Copy buttons, PWA `Install App` trigger (`beforeinstallprompt`), `Reset Sample Data`, and `Clear All Data` guarded by confirmation dialogs.
-  * `ParentTab`: `PASS ACTIVE` vs `PREVIEW` badge, `GoalRadialRing`, `₹199 / Month` &amp; `₹499 / Term` Razorpay Test Mode passes, **4-tile Weekly Student Snapshot** (`Hours (7 Days)`, `Topic Quiz Avg`, `Focus Integrity`, `Weakest Subject`), **Attention Needed** alerts, editable **Parent Reward Goal**, **Reward Milestone Gate** (`Reward Unlocked!` badge requiring `100% weekly hours` AND `75%+ quiz avg`), scored quiz cards, and **Copy / WhatsApp Parent Report**.
+Every feature below—from the core academic engine to the smallest UI/UX micro-interaction—is broken down into **Problem Solved**, **Detailed Workflow &amp; Logic**, and **Code/API Mapping**.
+
+#### Track A — Core Study Planner, Validation &amp; Analytics (`MVP-01` to `MVP-06`)
+
+* **`MVP-01` — Strict Study Session Logger &amp; Calendar Gatekeeper (`F1`)**
+  * **Problem Solved**: Prevents corrupted study analytics caused by zero-minute logs, blank subjects, rolled-over impossible dates (`2026-02-30`), or future-dated entries.
+  * **How It Works**: Opening `+ Log Session` (`HomeShell` / `OverviewTab`) launches `SessionEditorSheet`, capturing **Date** (`YYYY-MM-DD` + native `showDatePicker`), **Subject** (1-tap chips for `Maths`, `Science`, `English`, `History`, `Physics`, `Computer Science` or custom text), optional **Topic**, **Minutes**, **Confidence (`1–5`)** (`Very Low` to `High`), and **Concept Tag** (`None`, `Needs Practice`, `Formula Weak`, `Solved Mock`). Both client (`StudyValidators`) and server (`validateSessionInput`) enforce `2–50` non-blank characters, whole integers `1–1440`, real Gregorian calendar geometry (`2000–2100`, catching non-leap `2026-02-29` and `2026-04-31`), and `date <= today`, rejecting violations inline or with `HTTP 400`.
+  * **Files**: `lib/widgets/session_editor_sheet.dart`, `lib/core/validators.dart`, `server/app.mjs`, `cloudflare/src/index.ts`.
+
+* **`MVP-02` — Editable Weekly Study Goal &amp; Pacing Target (`F2`)**
+  * **Problem Solved**: Gives students an adaptive weekly benchmark instead of static hardcoded targets.
+  * **How It Works**: Clicking the `Weekly Goal` KPI card or `Edit Goal` button on `OverviewTab` opens an interactive dialog pre-populated with current target hours and 1-tap `6h`, `10h`, `14h`, and `20h` choice chips. `StudyValidators.validateWeeklyGoalHours` accepts decimals strictly within `(0, 168]` hours (rejecting `NaN`, `Infinity`, `&lt;= 0`, `&gt; 168`) and immediately recomputes remaining hours, completion percentage (`GoalRadialRing`), and Coach daily pace recommendations.
+  * **Files**: `lib/screens/overview_tab.dart`, `lib/state/study_state.dart` (`updateWeeklyGoal`).
+
+* **`MVP-03` — DST-Immune Rolling 7-Day Window Engine (`F3`)**
+  * **Problem Solved**: Avoids timezone drift and Sunday-reset bugs when measuring weekly study consistency.
+  * **How It Works**: Defines "This Week" strictly as the inclusive 7-calendar-day window `[today - 6 days, today]`. `StudyDateUtils.daysBetween` parses local dates and converts both endpoints into `DateTime.utc(...)` before taking `.inDays`, making window filtering (`0 <= diff <= 6`) completely immune to Daylight Saving Time transitions and server UTC offsets (Edge/Express backends adjust `localTodayIso` up to `UTC+14:00` so IST/APAC "today" logs never fail as "future dates").
+  * **Files**: `lib/core/date_utils.dart`, `lib/services/analytics_engine.dart`.
+
+* **`MVP-04` — Deterministic Weakest Subject Detection &amp; One-Tap Remediation (`F4`)**
+  * **Problem Solved**: Highlights hidden low-confidence subjects before exams instead of letting students over-study strong subjects.
+  * **How It Works**: `AnalyticsEngine.compute` aggregates per-subject metrics (`totalMinutes`, `last7DaysMinutes`, `sessionCount`, `avgConfidence`, `minConfidence`, `latestConfidence`, `daysSinceStudied`) and sorts deterministically by ascending `avgConfidence`, then ascending `latestConfidence`, then ascending `totalMinutes`. The detected weakest subject drives the `Weakest Subject` KPI card (tinted red if `&lt; 3.0`), surfaces a targeted alert banner, and enables a 1-tap **`Quiz &lt;Subject&gt;`** button directly on the Overview Hero `GlassCard`.
+  * **Files**: `lib/services/analytics_engine.dart`, `lib/screens/overview_tab.dart`.
+
+* **`MVP-05` — Multi-Rule Smart Alerts with Auto-Resolution (`F5`)**
+  * **Problem Solved**: Warns students immediately when habits drift and rewards them by clearing alerts upon action.
+  * **How It Works**: `AnalyticsEngine.computeAlerts` evaluates three live channels: **(a) Neglect Alerts** flagging any subject with `daysSinceStudied >= 3` (`warning` at `3–4` days, `critical` at `&gt;= 5` days, showing top 2 neglect warnings—or a green `Balanced Routine` card when every subject is current), **(b) Weekly Goal Gap** showing exact remaining hours (`warning` vs `Weekly Goal Reached`), and **(c) Upcoming Exam Alerts** for exams within `0–7` days (`critical` if `&lt;= 3` days). Logging a new session for a neglected subject clears its warning instantaneously, and each alert exposes a 1-tap **`Revise`** button that configures and starts `FocusTab` for that subject.
+  * **Files**: `lib/services/analytics_engine.dart`, `lib/screens/overview_tab.dart`.
+
+* **`MVP-06` — Searchable History, Smart `Weak Concepts` Filter, Inline Edit, Undo Delete &amp; CSV Export (`F6`)**
+  * **Problem Solved**: Makes historical revision lookup effortless and protects users from accidental data loss.
+  * **How It Works**: Renders sessions newest-first (`date` desc, `createdAt` desc) with friendly relative labels (`Today`, `Yesterday`, `D Mon YYYY`). Combines 5 live filters: substring search (`subject + topic + tag`), `Subject` dropdown, `Concept / Tag` dropdown—including a smart **`Weak Concepts`** filter returning entries with `confidence <= 2` or tagged `Needs Practice` / `Formula Weak`—`From/To Date` text filters, and `All / Last 7 Days / Last 30 Days` presets. Each row supports `Quiz`, modal `Edit`, and `Delete` with a Material **`Undo` Snackbar** calling `restoreSession()`. Clicking `Export CSV` invokes `buildCsvExport()` to download `studysprint_sessions.csv` (or copy CSV to clipboard on non-web targets).
+  * **Files**: `lib/screens/history_tab.dart`, `lib/state/study_state.dart`.
+
+#### Track B — Visual Analytics &amp; Custom Graphs (`MVP-07` to `MVP-10`)
+
+* **`MVP-07` — Animated Radial Goal &amp; Syllabus Completion Ring (`GoalRadialRing`)**
+  * **How It Works**: Uses `TweenAnimationBuilder<double>` (`480ms`, `Curves.easeOutCubic`) wrapped in `RepaintBoundary` driving `_RadialGaugePainter` (`CustomPainter`) to render rounded lime progress arcs across the Overview Hero card, `PlanTab` syllabus mastery header, and `ParentTab` status card.
+
+* **`MVP-08` — 7-Day Daily Consistency Bar Graph (`DailyStudyChart`)**
+  * **How It Works**: Plots 7 vertical rounded bars (`M T W T F S S` ending with highlighted `Today`) across `[today - 6d, today]`, dynamically scaled against `max(60, peakMinutes)` with smooth `280ms` `AnimatedContainer` transitions, minute labels scaled via `FittedBox`, and `MediaQuery.textScalerOf` height expansion so `2.0x` large fonts never clip.
+
+* **`MVP-09` — Interactive Subject Hours Breakdown Graph (`SubjectHoursChart`)**
+  * **How It Works**: Horizontal rounded bar chart with an embedded **`SegmentedButton` (`7 Days` vs. `All Time`)** toggle that re-sorts and animates proportional bars and `Xh Ym` readouts across all studied subjects.
+
+* **`MVP-10` — Chronological Confidence Progression Line Chart (`ConfidenceTrendChart`)**
+  * **How It Works**: Custom `_LineChartPainter` renders longitudinal confidence trajectory (`1–5` Y-axis with dashed reference lines at `1`, `3`, and `5`), lime linear-gradient area fill beneath the curve, stroked circular session markers, an interactive Subject dropdown filter (`All` + per-subject curves), and spoken `Semantics` summaries for screen readers.
+
+#### Track C — Deep-Work Timer, Ambient Audio &amp; Dual Blocker Suite (`MVP-11` to `MVP-18`)
+
+* **`MVP-11` — Pomodoro Countdown Dial &amp; 1-Tap Sprint Logger**
+  * **How It Works**: `224x224` `PomodoroRingPainter` (with glowing `MaskFilter.blur` aura while active) + `tabularFigures` `MM:SS` readout. Includes `15m / 25m / 45m / 50m` presets, Subject dropdown, Start/Pause/Reset controls, confidence selector (`1–5`), and 1-tap **`Log Sprint`** persisting elapsed minutes, topic, confidence, and measured `focusIntegrity` directly to session history.
+
+* **`MVP-12` — Browser Tab/App Switch Integrity Engine &amp; Switch Simulator**
+  * **How It Works**: Combines Web `document.visibilitychange` (`focus_guard_web.dart`) and native `WidgetsBindingObserver.didChangeAppLifecycleState` (`HomeShell`) to count mid-sprint app/tab leaves whenever **Focus Lock** (`Strict Mode`) is active. Automatically plays a focus chime (`playFocusChime`), updates **`Focus Integrity %`** (`(100 - sprintDistractions * 8).clamp(20, 100)`), and provides a **`Test Switch Alert`** button while running for instant UX testing.
+
+* **`MVP-13` — Native Android APK OS-Level App Blocker (`FocusAccessibilityService.kt`)**
+  * **How It Works**: Distributed via `/download` (`studysprint.apk`, `v1.0.6+7`, `23.0 MB`). Listens to real-time `AccessibilityEvent` foreground package transitions and compares against expanded target package IDs (`FocusShieldService.loadShieldRules`). On match, draws a full-screen `WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY` shield banner displaying the current sprint subject with **`Return to StudySprint`** and **`Exit App to Home`** (`GLOBAL_ACTION_HOME`) actions—bypassing `SYSTEM_ALERT_WINDOW` background restrictions reliably.
+
+* **`MVP-14` — Granular YouTube Shorts &amp; Instagram Reels Node Inspector + YouTube Study Mode**
+  * **How It Works**: Rather than blocking all of YouTube (which hurts students watching lectures), `FocusAccessibilityService` recursively queries `AccessibilityNodeInfo.findAccessibilityNodeInfosByViewId` for `com.google.android.youtube:id/reel_recycler`, `reel_watch_fragment_root`, `shorts_player_view`, `com.instagram.android:id/clips_viewer_view_pager`, and `clips_tab`, locking **only vertical Shorts/Reels feeds**. On the UI, `FocusTab` groups **YouTube Study Mode** with 3 dedicated switches: `Block Reels & YouTube Shorts`, `Block Homepage Feed`, and `Only Study Channels`.
+
+* **`MVP-15` — Always-On Foreground Shield, Per-App Daily Usage Bars, Self-Help Wizard &amp; Block Preview**
+  * **How It Works**: `FocusShieldService.kt` runs a `ForegroundService` (`NOTIFICATION_ID = 4102`) polling `UsageStatsManager.queryEvents(...)`, using `APP_SYNONYMS` to map natural keywords (`instagram`, `shorts`, `snapchat`, `whatsapp`, `facebook`, `x.com`, `reddit`, `pubg`, `bgmi`, `freefire`, `games`, `telegram`, `discord`, `netflix`) into exact Android package IDs persisted in `studysprint_shield_prefs`. Includes an **Always-On App Blocker** toggle (locks apps even when timer is paused), 5 pre-seeded apps with **`UsageMeterBar`** daily-budget meters (`usedMinutesToday / dailyLimitMinutes`), custom distracting app/domain adder, reclaimed-time badge (`minutesReclaimed` `"saved"`), an interactive **`Dialog.fullscreen` Shield Preview** per app, and a 3-button **Android 13/14+ Restricted Settings Fix** wizard (`1. Enable Accessibility Shield`, `Open App Info (Restricted Fix)`, `2. Usage Access`, `3. Display Over Apps`, `Recheck`).
+
+* **`MVP-16` — Desktop Chrome Extension Web-Presence Blocker (Manifest V3)**
+  * **How It Works**: Packaged in `studysprint/extension/` (`manifest.json` MV3, `background.js`, `popup.html`/`popup.js`, `blocked.html`/`blocked.js`). On `chrome.tabs.onUpdated`, `fetchFocusState()` queries `GET /api/focus-status` with `X-Workspace-Id` against either `http://localhost:4000/*` or `https://studysprint.developermeetratwani.workers.dev/*`. `isDistractingUrl` checks `extractDomains()` (defaulting to `instagram.com`, `snapchat.com`, `reddit.com`, `x.com`, `twitter.com`) plus `youtube.com/shorts` and `instagram.com/reels`, redirecting matched tabs to `blocked.html?subject=...`.
+
+* **`MVP-17` — Mid-Sprint Mind Dump Scratchpad (`Park Distractions`)**
+  * **How It Works**: Allows students to jot intrusive temptations (`"Reply to friend after sprint..."`) inside `FocusTab` (`addMindDumpNote` / `removeMindDumpNote`), offloading working-memory urges without leaving the timer screen.
+
+* **`MVP-18` — Offline Zero-Asset Procedural Ambient Focus Soundscapes**
+  * **How It Works**: Generates 5 calming soundtracks (**`Lofi Chords`**, **`Soft Rain`**, **`Forest Wind`**, **`Deep Focus 40Hz`**, **`White Noise`**) plus `No Music` in real time using zero external MP3s. **Web** uses Web Audio API (`AudioContext` + `GainNode` + `AudioBuffer` filtered noise/oscillators) in `focus_guard_web.dart`; **Android APK** streams daemon-thread `ShortArray` 16-bit mono PCM buffers (`22,050 Hz`) via `AudioTrack` (`FocusAudioEngine.kt`), complete with an `AnimatedSize` live Volume Slider (`0.1–1.0`) and `Stop` button.
+
+#### Track D — Syllabus, Spaced Repetition, Exams, Timetable &amp; Gamification (`MVP-19` to `MVP-23`)
+
+* **`MVP-19` — Subject → Chapter Syllabus Tree with Auto-Quiz on Completion**
+  * **How It Works**: Manages per-chapter completion &amp; `1★–5★` confidence inside `PlanTab` with a live `GoalRadialRing` completion percentage. Toggling a chapter checkbox from unchecked to completed **automatically opens `TopicQuizDialog`** on that exact chapter so completion is verified with active recall.
+
+* **`MVP-20` — Confidence-Driven Spaced Repetition Revision Queue**
+  * **How It Works**: `AnalyticsEngine.computeRevisionQueue` reads the latest session per subject and assigns dynamic memory-retention intervals: confidence `1–2` = `+1 day`, `3` = `+3 days`, `4` = `+5 days`, `5` = `+7 days`. Sorts most overdue items to the top with semantic status pills (`Overdue Xd`, `Due Today`, `In Xd`) and 1-tap `Revise` sprint triggers.
+
+* **`MVP-21` — Exam Countdowns &amp; Daily Study Minute Target Calculator**
+  * **How It Works**: `PlanTab` creates future/today-validated `ExamTarget` entries (`StudyValidators.validateExamDate`), renders circular days-remaining badges (`Xd` / `Today!`), and injects proximity reminders (`aim for Xm/day`) into `OverviewTab` alerts &amp; AI Coach tips.
+
+* **`MVP-22` — Weekly Mon–Sun Timetable with Planned-vs-Actual Tracking**
+  * **How It Works**: Schedules weekday blocks (`Mon–Sun` + subject + target minutes) rendered as deletable `Chip` tags, automatically computing **`7-Day Actual vs Planned Minutes`** progress bars (`LinearProgressIndicator`) turning lime when weekly target is met.
+
+* **`MVP-23` — Study Streak Engine, Focus Coins &amp; 5 Mastery Badges**
+  * **How It Works**: `_computeStreak` counts contiguous study calendar days backward from today (or yesterday if today isn't logged yet). Unlocks 5 achievement cards inside `CoachTab` (`First Sprint`, `3-Day Consistency`, `Weekly Target Hit`, `Deep Focus Guard`, `Comeback Kid`) alongside the student's `focusCoins` balance.
+
+#### Track E — AI Coach, Curriculum Quizzes, Social Squads, Parent Portal &amp; Checkout (`MVP-24` to `MVP-28`)
+
+* **`MVP-24` — Hybrid Groq LLaMA-3.3-70B + Deterministic Rule-Based AI Coach**
+  * **How It Works**: `CoachTab` pairs zero-key instant prioritization (`AnalyticsEngine.computeLocalCoach` recommending exact subject + sprint duration + actionable tips) with interactive prompt queries (`POST /api/coach/ask`) powered by Groq `llama-3.3-70b-versatile` fed live 7-day workspace context, seamlessly falling back offline if no key is configured.
+
+* **`MVP-25` — Class &amp; Board-Calibrated Post-Study Topic Quiz Engine**
+  * **How It Works**: Triggered from `PlanTab`, `OverviewTab`, `HistoryTab`, or chapter completion. `TopicQuizDialog` invokes `POST /api/quiz/generate` (Groq JSON mode calibrated to `Class 6..12` / `Dropper` and `CBSE`, `ICSE`, `State Board`, `JEE`, `NEET`, `CUET`, `Olympiad`), with offline `CurriculumQuizBank.generate` backup across Maths, Science (Physics/Chemistry/Biology), Computer Science, English, and general topics. Grades each question interactively with detailed explanations and saves `TopicQuizAttempt` scores directly to Parent &amp; Group metrics.
+
+* **`MVP-26` — Study Groups, Top-3 Live Room Podium, Ranked Leaderboard &amp; WhatsApp Invites**
+  * **How It Works**: `GroupsTab` enables creating custom groups, joining via code or `?group=CODE` URL, monitoring real-time `X studying now` status, competing inside the visual **`_StudyRoomPodium`** (`#2` silver / `#1` `starGold` crown / `#3` lime) + ranked leaderboard (`points = weeklyMinutes + (quizAvgPercent * 2) + (streakDays * 15)`), sending 1-tap quick-reply ActionChips or custom messages in **Study Together Check-ins**, and launching direct **WhatsApp (`wa.me` / `com.whatsapp`)** or OS Share Sheet invites.
+
+* **`MVP-27` — Salted Crypto Auth, Guest Demo Launcher &amp; `144x144` Cropped Account Avatars**
+  * **How It Works**: `AuthScreen` and SSR `/auth`, `/login`, `/signup` validate emails &amp; passwords with a live strength meter and Show/Hide toggle, storing hashed credentials (`PBKDF2-SHA256` `100k` rounds on Cloudflare Workers; `scryptSync` + `timingSafeEqual` on Express 5). Captures Role (`Student`/`Parent`), Class, Board/Exam, and Profile Avatar—supporting 5 `kAvatarPresets` or photo upload compressed client-side into **`144x144` square JPEG Data URIs** via HTML5 `<canvas>` (Web) and Kotlin `Bitmap.createScaledBitmap` (`MainActivity.cropAndEncodeBase64`). Includes 1-click **Student / Parent Demo** entry (`SampleData.createRiyaSample()`).
+
+* **`MVP-28` — Parent Progress Portal, Reward Milestone Gate, Read-Only Share Links &amp; Dual-Mode Razorpay Checkout**
+  * **How It Works**: `ParentTab` displays a `PASS ACTIVE` vs `PREVIEW` badge, `GoalRadialRing`, 4-tile **Weekly Student Snapshot** (`Hours (7 Days)`, `Topic Quiz Avg`, `Focus Integrity`, `Weakest Subject`), Attention Needed alerts, editable Reward Goal, scored topic quiz cards, Copy/WhatsApp weekly reports, and an automatic **Reward Milestone Gate** (`Reward Unlocked!` when `weeklyGoal >= 100%` AND `avgQuizPercent >= 75%`). Unlocks `₹199/Month` / `₹499/Term` passes or Focus Pledges (`₹50 / ₹100 / ₹250`, awarding `+50` &amp; `+100 Focus Coins`) via Razorpay Orders API (`v1/orders`) + HMAC-SHA256 verification (`/api/pledge/verify`) rendered cleanly via `checkout.js` (Web) and `RazorpayCheckoutActivity` (`WebView` + UPI intent router on Android APK). Also includes anonymous read-only **`/share/:shareId`** SSR progress pages.
 
 ---
 
 ### 3.5 Offline Procedural Ambient Soundscape DSP Engine
 
 StudySprint requires **zero downloadable MP3/WAV audio assets**—synthesizing soothing study soundscapes in real time on both platforms:
-* **Tracks Available**: `No Music`, `Lofi Chords`, `Soft Rain`, `Forest Wind`, `Deep Focus 40Hz`, and `White Noise` with continuous volume control (`0.1` to `1.0`).
-* **Web Implementation (`focus_guard_web.dart`)**: Uses browser `AudioContext`, master `GainNode`, procedural `AudioBuffer` white/brown-filtered noise + ambient chord oscillators with smooth `setTargetAtTime` volume transitions.
-* **Android APK Implementation (`FocusAudioEngine.kt`)**: Spawns a lightweight daemon `Thread` (`FocusAudioThread`) synthesizing 16-bit mono PCM `ShortArray` frames at `22,050 Hz` streamed cleanly via `AudioTrack` (`AudioAttributes.USAGE_MEDIA`, `AudioTrack.MODE_STREAM`).
+* **Tracks Available**: `No Music`, `Lofi Chords`, `Soft Rain`, `Forest Wind`, `Deep Focus 40Hz`, and `White Noise` with live volume control (`0.1` to `1.0`) and 1-tap `Stop`.
+* **Web Implementation (`focus_guard_web.dart`)**: Uses browser `AudioContext`, master `GainNode`, procedural `AudioBuffer` white/brown-filtered noise + ambient chord oscillators with smooth `setTargetAtTime` transitions.
+* **Android APK Implementation (`FocusAudioEngine.kt`)**: Spawns a daemon thread (`FocusAudioThread`) synthesizing 16-bit mono PCM `ShortArray` frames at `22,050 Hz` streamed via Android `AudioTrack` (`AudioAttributes.USAGE_MEDIA`, `AudioTrack.MODE_STREAM`).
 
 ---
 
