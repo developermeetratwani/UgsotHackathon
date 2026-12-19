@@ -8,6 +8,7 @@
   </p>
   <p>
     <a href="https://studysprint.developermeetratwani.workers.dev"><strong>Live Web App</strong></a> &bull;
+    <a href="https://drive.google.com/file/d/1PqqNC7svtQtPv2SRHrfFeMTm4XwPfqyD/view"><strong>Explanation Video (Demo)</strong></a> &bull;
     <a href="https://studysprint.developermeetratwani.workers.dev/download"><strong>Download Android APK (v1.0.6+7, 23.0 MB)</strong></a> &bull;
     <a href="https://studysprint.developermeetratwani.workers.dev/auth"><strong>SSR Auth Portal (/auth)</strong></a> &bull;
     <a href="https://studysprint.developermeetratwani.workers.dev/api/health"><strong>Edge Health (/api/health)</strong></a>
@@ -37,6 +38,7 @@
 | **Version / Build** | `1.0.6+7` (Release APK `24,125,769` bytes / `23.0 MB` + Flutter Web PWA) |
 | **Live Production URL** | `https://studysprint.developermeetratwani.workers.dev` (Version ID `48ff46df-7d6c-4169-84b1-a2463d3031a8`) |
 | **Android APK Download** | `https://studysprint.developermeetratwani.workers.dev/download` (`/downloads/studysprint.apk`) |
+| **Explanation Video** | https://drive.google.com/file/d/1PqqNC7svtQtPv2SRHrfFeMTm4XwPfqyD/view |
 | **Codebase Scale** | **69 tracked source &amp; config files** (excl. lockfiles), **16,695 lines of code** across Dart, Kotlin, TypeScript, JavaScript/MJS, HTML, XML, Gradle, and YAML |
 | **Client Runtimes** | Flutter `3.29+` / Dart `^3.7.2` (Web PWA + Android), Chrome Extension **Manifest V3** (`version: 1.0.6`) |
 | **Native Android Runtime** | Kotlin (`MainActivity`, `FocusAccessibilityService`, `FocusShieldService`, `FocusAudioEngine`, `RazorpayCheckoutActivity`), `14` `MethodChannel` methods |
@@ -61,7 +63,7 @@ This README is structured to give evaluators and automated AI graders direct, ve
 | **How well the app solves the problem** | **`12`** | Turns daily logs into weakest-subject detection, auto-clearing alerts, spaced repetition, and real distraction blocking (APK + Chrome MV3): see [Section 1](#1-problem-statement-solution--competitive-comparison) &amp; [Section 5](#5-complete-specification-of-all-28-mvps-mvp-01mvp-28) |
 | **Design, usability and mobile experience** | **`12`** | Dark-forest &amp; lime WCAG 2.1 AA theme, adaptive `NavigationRail`/`NavigationBar`, verified screenshots, zero overflow at `375x812` &amp; `2.0x` text scale: see [Section 2](#2-brand-identity--live-production-screenshots) &amp; [Section 9](#9-security-cryptography--wcag-21-aa-verification) |
 | **Code and GitHub repository** | **`10`** | Clean **`69`-file / `16,695`-LOC** modular repo, zero secrets committed, `0` analyzer issues, `12/12` automated tests across 3 suites, full docs &amp; ADRs: see [Section 4](#4-complete-codebase-metrics--full-69-file-engineering-manifest) &amp; [Section 10](#10-failure-modes-adrs-test-traceability-matrix--roadmap) |
-| **Explanation video (2–3 min max)** | **`13`** | Timestamped 2:55 demo script matching the exact suggested structure (`0:00`, `0:20`, `0:50`, `2:00`, `2:40`): see [Video Script &amp; Link](#explanation-video-script--link-13-marks) below |
+| **Explanation video (2–3 min max)** | **`13`** | **[Watch on Google Drive](https://drive.google.com/file/d/1PqqNC7svtQtPv2SRHrfFeMTm4XwPfqyD/view)** + timestamped demo script (`0:00`, `0:20`, `0:50`, `2:00`, `2:40`): see [Video Script &amp; Link](#explanation-video-script--link-13-marks) below |
 | **Optional extras** | **`5`** | Ships **all 4 suggested bonuses** (exam countdown, focus timer, study streak/revision reminders, AI study coach using dashboard data) **plus** native Android APK blocker, Chrome MV3 extension, DSP audio, Topic Quizzes, Groups Podium + WhatsApp share, Parent Portal, Razorpay Test Mode &amp; MongoDB/KV: see [Section 5](#5-complete-specification-of-all-28-mvps-mvp-01mvp-28) |
 | **TOTAL** | **`100`** | **Every criterion evidenced directly in live app, source code, and automated test suites** |
 
@@ -93,7 +95,7 @@ Using the fictional pre-seeded **`Riya (Sample)`** dataset anchored dynamically 
 
 ### Explanation Video Script &amp; Link (`13` Marks)
 
-* **Video Link (Unlisted YouTube / Google Drive — max 3 min):** `[Add Unlisted YouTube / Google Drive link here before submission]`
+* **Video Link (Google Drive):** [Watch Explanation Video](https://drive.google.com/file/d/1PqqNC7svtQtPv2SRHrfFeMTm4XwPfqyD/view) (`https://drive.google.com/file/d/1PqqNC7svtQtPv2SRHrfFeMTm4XwPfqyD/view`)
 * **Timestamped Demo Script (Official Suggested Structure — 2:55 total)**:
   * **`0:00–0:20` Intro &amp; Problem**: Introduce yourself and the problem — students log study casually or not at all, so neglected subjects slip before exams and phone/browser distractions break focus.
   * **`0:20–0:50` Who It Helps**: Explain how StudySprint helps Class 6–12, board, and JEE/NEET/CUET students (plus parents &amp; study squads) turn quick daily logs into clear visual readiness, reminders, and active focus protection — opening cleanly in Incognito with **`Continue as Guest / Demo (No Login Needed)`**.
