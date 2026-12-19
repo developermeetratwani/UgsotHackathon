@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 760" role="img" aria-label="StudySprint Full-Stack Multi-Surface System Architecture Diagram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071005" />
+      <stop offset="55%" stop-color="#050505" />
+      <stop offset="100%" stop-color="#091507" />
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#191B18" />
+      <stop offset="100%" stop-color="#111211" />
+    </linearGradient>
+    <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#183210" />
+      <stop offset="100%" stop-color="#0F1C0B" />
+    </linearGradient>
+    <marker id="arrowLime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#83D65C" />
+    </marker>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#FCBB00" />
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#38BDF8" />
+    </marker>
+  </defs>
+
+  <rect width="1180" height="760" rx="20" fill="url(#bg)" stroke="#2B2E29" stroke-width="2" />
+
+  <!-- Title Header -->
+  <text x="40" y="44" fill="#FCFFFA" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="22" font-weight="800">StudySprint — End-to-End Multi-Surface System Architecture</text>
+  <text x="40" y="66" fill="#A1A69F" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">Flutter 3.29 (Web PWA &amp; Android)  •  Kotlin Accessibility Shield  •  Chrome MV3 Extension  •  Cloudflare Workers KV  •  Express 5 + MongoDB</text>
+  <rect x="942" y="24" width="198" height="32" rx="16" fill="#162312" stroke="#83D65C" stroke-width="1.5" />
+  <text x="1041" y="45" text-anchor="middle" fill="#83D65C" font-family="system-ui, sans-serif" font-size="12" font-weight="800">OFFLINE-FIRST + CLOUD SYNC</text>
+
+  <!-- LAYER 1: CROSS-PLATFORM CLIENT -->
+  <rect x="40" y="92" width="1100" height="168" rx="16" fill="url(#heroGrad)" stroke="#335B22" stroke-width="1.8" />
+  <text x="60" y="118" fill="#83D65C" font-family="system-ui, sans-serif" font-size="13" font-weight="800">1. PRESENTATION, STATE &amp; DETERMINISTIC ANALYTICS LAYER (Flutter 3.29+ / Dart 3.7)</text>
+
+  <rect x="60" y="132" width="248" height="110" rx="12" fill="url(#cardGrad)" stroke="#2B2E29" />
+  <text x="76" y="156" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="13" font-weight="800">8 UI Screens &amp; Adaptive Shell</text>
+  <text x="76" y="176" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">AuthScreen + HomeShell (Rail/NavBar)</text>
+  <text x="76" y="194" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">Overview • Focus • History • Plan</text>
+  <text x="76" y="212" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">Groups • Coach • Parent Portal</text>
+  <text x="76" y="230" fill="#83D65C" font-family="system-ui, sans-serif" font-size="11" font-weight="700">WCAG 2.1 AA • 375px &amp; 2.0x Scale Safe</text>
+
+  <rect x="326" y="132" width="268" height="110" rx="12" fill="url(#cardGrad)" stroke="#2B2E29" />
+  <text x="342" y="156" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="13" font-weight="800">Custom 2D Charts &amp; Modals</text>
+  <text x="342" y="176" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">GoalRadialRing • PomodoroRingPainter</text>
+  <text x="342" y="194" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">SubjectHoursChart (7D/All) • DailyStudy</text>
+  <text x="342" y="212" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">ConfidenceTrendChart • UsageMeterBar</text>
+  <text x="342" y="230" fill="#83D65C" font-family="system-ui, sans-serif" font-size="11" font-weight="700">TopicQuizDialog • SessionEditorSheet</text>
+
+  <rect x="612" y="132" width="278" height="110" rx="12" fill="url(#cardGrad)" stroke="#2B2E29" />
+  <text x="628" y="156" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="13" font-weight="800">State &amp; Deterministic Engine</text>
+  <text x="628" y="176" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">StudyState (ChangeNotifier) + Tickers</text>
+  <text x="628" y="194" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">AnalyticsEngine (F1–F6, SRS, Coach)</text>
+  <text x="628" y="212" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">StudyDateUtils (UTC) + StudyValidators</text>
+  <text x="628" y="230" fill="#83D65C" font-family="system-ui, sans-serif" font-size="11" font-weight="700">Local StorageService + QuizBank</text>
+
+  <rect x="908" y="132" width="212" height="110" rx="12" fill="url(#cardGrad)" stroke="#2B2E29" />
+  <text x="924" y="156" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="13" font-weight="800">Platform Facade</text>
+  <text x="924" y="176" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">focus_guard.dart Export</text>
+  <text x="924" y="194" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">Web: JS Audio + Canvas</text>
+  <text x="924" y="212" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">Native: MethodChannel</text>
+  <text x="924" y="230" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="11" font-weight="700">studysprint/app_blocker</text>
+
+  <!-- LAYER 2: NATIVE ANDROID & CHROME EXTENSION -->
+  <rect x="40" y="294" width="540" height="158" rx="16" fill="url(#cardGrad)" stroke="#335B22" stroke-width="1.8" />
+  <text x="60" y="320" fill="#83D65C" font-family="system-ui, sans-serif" font-size="13" font-weight="800">2A. NATIVE ANDROID APK RUNTIME (Kotlin • v1.0.6+7 • 23.0 MB)</text>
+  <text x="60" y="344" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="12" font-weight="700">• FocusAccessibilityService: Instant TYPE_ACCESSIBILITY_OVERLAY + Shorts/Reels ViewIDs</text>
+  <text x="60" y="366" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• FocusShieldService: Foreground UsageStatsManager + APP_SYNONYMS + SharedPreferences</text>
+  <text x="60" y="388" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• FocusAudioEngine: 22.05 kHz Mono PCM AudioTrack ambient study soundscapes</text>
+  <text x="60" y="410" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• RazorpayCheckoutActivity: In-app WebView + @JavascriptInterface + UPI intent router</text>
+  <text x="60" y="432" fill="#83D65C" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">• MainActivity: BitmapFactory 144×144 Avatar Cropper + WhatsApp/Chooser Share</text>
+
+  <rect x="600" y="294" width="540" height="158" rx="16" fill="url(#cardGrad)" stroke="#38BDF8" stroke-width="1.6" />
+  <text x="620" y="320" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="800">2B. CHROME EXTENSION BLOCKER (Manifest V3 • studysprint/extension)</text>
+  <text x="620" y="344" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="12" font-weight="700">• background.js Service Worker (tabs, storage, alarms permissions)</text>
+  <text x="620" y="366" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• Polls GET /api/focus-status with X-Workspace-Id (localhost:4000 &amp; workers.dev)</text>
+  <text x="620" y="388" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• Intercepts instagram.com, snapchat.com, reddit.com, x.com, Shorts &amp; Reels</text>
+  <text x="620" y="410" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• Redirects blocked tabs to CSP-safe accessible blocked.html shield page</text>
+  <text x="620" y="432" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">• popup.html / popup.js URL constraint validator + live ARIA status feedback</text>
+
+  <!-- LAYER 3: DUAL PARITY BACKENDS -->
+  <rect x="40" y="486" width="540" height="120" rx="16" fill="url(#cardGrad)" stroke="#F38020" stroke-width="1.6" />
+  <text x="60" y="512" fill="#F38020" font-family="system-ui, sans-serif" font-size="13" font-weight="800">3A. EDGE RUNTIME: CLOUDFLARE WORKERS (cf CLI + Vite Plugin)</text>
+  <text x="60" y="534" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="12" font-weight="700">• cloudflare/src/index.ts + ASSETS (Flutter Web PWA + /downloads/studysprint.apk)</text>
+  <text x="60" y="556" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• SSR Portals (/auth, /login, /signup, /download, /share/:id) + REST /api/*</text>
+  <text x="60" y="578" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• Web Crypto PBKDF2-SHA256 (100k rounds) + Constant-Time HMAC-SHA256</text>
+
+  <rect x="600" y="486" width="540" height="120" rx="16" fill="url(#cardGrad)" stroke="#47A248" stroke-width="1.6" />
+  <text x="620" y="512" fill="#83D65C" font-family="system-ui, sans-serif" font-size="13" font-weight="800">3B. ORIGIN BACKEND: NODE.JS + EXPRESS 5 (studysprint/server)</text>
+  <text x="620" y="534" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="12" font-weight="700">• app.mjs REST + SSR Parity API with Strict Server-Side Date/Bounds Validation</text>
+  <text x="620" y="556" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• storage.mjs WorkspaceStore Adapter (MongoDB Primary + Atomic .tmp JSON Queue)</text>
+  <text x="620" y="578" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11.5">• crypto.scryptSync (64-byte) + crypto.timingSafeEqual Auth + Razorpay HMAC</text>
+
+  <!-- LAYER 4: DATABASES & EXTERNAL APIS -->
+  <rect x="40" y="636" width="350" height="96" rx="14" fill="#0E1B0A" stroke="#47A248" stroke-width="1.6" />
+  <text x="58" y="660" fill="#83D65C" font-family="system-ui, sans-serif" font-size="13" font-weight="800">MongoDB ('studysprint' DB)</text>
+  <text x="58" y="681" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="11.5">Collections: workspaces • users • shares</text>
+  <text x="58" y="700" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="11.5">• focus_status • groups (upsert + findOne)</text>
+  <text x="58" y="718" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11">Atomic store.json fallback when URI unset</text>
+
+  <rect x="415" y="636" width="350" height="96" rx="14" fill="#18120B" stroke="#F38020" stroke-width="1.6" />
+  <text x="433" y="660" fill="#F38020" font-family="system-ui, sans-serif" font-size="13" font-weight="800">Cloudflare Workers KV (STUDY_KV)</text>
+  <text x="433" y="681" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="11.5">Keys: ws:&lt;id&gt; • user:&lt;email&gt; • focus:&lt;id&gt;</text>
+  <text x="433" y="700" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="11.5">• share:&lt;shareId&gt; • group:&lt;CODE&gt;</text>
+  <text x="433" y="718" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11">Global low-latency read/write JSON state</text>
+
+  <rect x="790" y="636" width="350" height="96" rx="14" fill="#14141D" stroke="#FCBB00" stroke-width="1.6" />
+  <text x="808" y="660" fill="#FCBB00" font-family="system-ui, sans-serif" font-size="13" font-weight="800">External AI, Payments &amp; Social APIs</text>
+  <text x="808" y="681" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="11.5">• Groq LLaMA-3.3-70B (Coach &amp; JSON MCQs)</text>
+  <text x="808" y="700" fill="#FCFFFA" font-family="system-ui, sans-serif" font-size="11.5">• Razorpay Orders API v1 + Checkout JS</text>
+  <text x="808" y="718" fill="#A1A69F" font-family="system-ui, sans-serif" font-size="11">• WhatsApp (wa.me / com.whatsapp) Share</text>
+
+  <!-- CONNECTING ARROWS -->
+  <line x1="1014" y1="242" x2="460" y2="294" stroke="#83D65C" stroke-width="2" marker-end="url(#arrowLime)" />
+  <line x1="740" y1="242" x2="340" y2="486" stroke="#83D65C" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrowLime)" />
+  <line x1="780" y1="242" x2="840" y2="486" stroke="#83D65C" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrowLime)" />
+  <line x1="820" y1="452" x2="480" y2="486" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="880" y1="452" x2="880" y2="486" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="320" y1="606" x2="540" y2="636" stroke="#FCBB00" stroke-width="2" marker-end="url(#arrowGold)" />
+  <line x1="820" y1="606" x2="250" y2="636" stroke="#83D65C" stroke-width="2" marker-end="url(#arrowLime)" />
+  <line x1="500" y1="606" x2="900" y2="636" stroke="#FCBB00" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrowGold)" />
+  <line x1="940" y1="606" x2="960" y2="636" stroke="#FCBB00" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrowGold)" />
+</svg>
