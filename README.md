@@ -45,6 +45,7 @@
 8. [Security, Cryptographic Primitives &amp; WCAG 2.1 AA Compliance](#8-security-cryptographic-primitives--wcag-21-aa-compliance)
 9. [ATS Technical Competency Matrix &amp; Codebase Map](#9-ats-technical-competency-matrix--codebase-map)
 10. [Local Setup, Build, Deploy &amp; Verified Test Results](#10-local-setup-build-deploy--verified-test-results)
+11. [Architecture Decisions, Failure-Mode Edge Cases, Test Traceability &amp; Roadmap](#11-architecture-decisions-failure-mode-edge-cases-test-traceability--roadmap)
 
 ---
 
@@ -484,7 +485,7 @@ All routes execute identically on **Cloudflare Workers** ([`cloudflare/src/index
 * **Constant-Time Auth &amp; Payment Verification**:
   * **Cloudflare Workers**: Web Crypto `PBKDF2-SHA256` (`100,000` rounds, random 16-byte salt) + constant-time equality + Web Crypto `HMAC-SHA256`.
   * **Express 5 Origin**: `crypto.scryptSync` (`64-byte` key) + `crypto.timingSafeEqual` + `crypto.createHmac('sha256', ...)`.
-* **WCAG 2.1 AA Verified**: `#83D65C` lime on `#171817` (`&gt; 9.6:1`), `#FCFFFA` primary text on `#171817` (`&gt; 14:1`), `#0D0D0D` ink on `#83D65C` CTAs (`10.8:1`), `#A1A69F` muted labels on `#171817` (`&gt;= 6.7:1`). Tested via Flutter `androidTapTargetGuideline`, `iOSTapTargetGuideline`, `labeledTapTargetGuideline`, and `textContrastGuideline` at **`375x812`** and **`2.0x` text scale**.
+* **WCAG 2.1 AA Verified**: `#83D65C` lime on `#171817` (`&gt; 9.6:1`), `#FCFFFA` primary text on `#171817` (`&gt; 14:1`), `#0D0D0D` ink on `#83D65C` CTAs (`10.8:1`), `#A1A69F` muted labels on `#171817` (`&gt;= 6.7:1`). Tested via Flutter `androidTapTargetGuideline`, `labeledTapTargetGuideline`, and `textContrastGuideline` at **`375x812`** and **`2.0x` text scale** (both Auth landing screen and Guest dashboard).
 
 ---
 
@@ -560,3 +561,50 @@ cd studysprint/cloudflare && npm install && npm run typecheck && npm test && npm
 | **Express 5 API Integration** | `cd studysprint/server && npm test` | **2/2 passed** (`node --test test/api.test.mjs`) |
 | **Cloudflare Typecheck &amp; `workerd`** | `cd studysprint/cloudflare && npm run typecheck && npm test` | **0 TS errors** across 5 files; **1/1 passed** (`vp test`) |
 | **Live Edge Deploy (`cf deploy`)** | `https://studysprint.developermeetratwani.workers.dev` | Version `48ff46df-7d6c-4169-84b1-a2463d3031a8` serving Web `v1.0.6+7` &amp; APK (`24,125,769` bytes / `23.0 MB`); **0 console errors**, **0 HTTP 4xx/5xx** |
+
+---
+
+## 11. Architecture Decisions, Failure-Mode Edge Cases, Test Traceability &amp; Roadmap
+
+### 11.1 Failure-Mode &amp; Synchronization Edge-Case Matrix
+
+| Failure / Edge-Case Scenario | Detection Mechanism | Exact Graceful Fallback Path |
+| :--- | :--- | :--- |
+| **`MONGODB_URI` missing or unreachable** | `MongoClient` `serverSelectionTimeoutMS: 4000` | `WorkspaceStore` logs warning and falls back to `data/store.json` with serialized `_writeQueue` (`.tmp` &rarr; atomic `fs.rename`). |
+| **`GROQ_API_KEY` omitted or AI timeout** | Env guard &amp; `try/catch` around Groq fetch | `/api/coach/ask` returns deterministic rule-based advice (`source: 'local'`); quizzes degrade cleanly to `CurriculumQuizBank.generate`. |
+| **Razorpay keys missing or checkout error** | Env guard &amp; `onError` callback | `/api/pledge/create-order` returns `{ mode: 'sandbox', amountPaise }`; UI shows sandbox test-mode confirmation dialog (`sandbox_verified`). |
+| **Backend offline / static Web launch** | `ApiSyncService.checkHealth` (`3s` timeout) | Marks `backendOnline = false`; all CRUD, charts, timers, quizzes, and audio stay operational via `SharedPreferences` / `localStorage`. |
+| **Android overlay draw fails (`wm.addView`)** | `try/catch` in `FocusAccessibilityService.kt` | Clears `overlayView`, executes `performGlobalAction(GLOBAL_ACTION_HOME)`, and brings StudySprint back to foreground (`launchStudySprint()`). |
+| **WhatsApp not installed or Web Share unavailable** | Native `ActivityNotFound` / JS fallback | Falls back cleanly from `com.whatsapp` &rarr; `Intent.createChooser` &rarr; `Clipboard.setData` (`wa.me` link on web). |
+| **IST / APAC client vs. UTC Edge clock skew** | `localTodayIso()` helper on Edge &amp; Express | Shifts server upper bound to `UTC+14:00` so valid "today" study logs in `IST` (`UTC+05:30`) never fail validation as future dates. |
+| **Android 13/14+ sideloaded Restricted Settings** | `!_androidAccessibility` check in `FocusTab` | Renders in-app **Restricted Fix** guide opening `ACTION_APPLICATION_DETAILS_SETTINGS` so users can unlock Accessibility cleanly. |
+
+### 11.2 Key Architecture Decision Records (ADRs)
+
+* **ADR-01 — `ChangeNotifier` + `ListenableBuilder` over heavy state packages**: Keeps bundle weight tiny, eliminates code-generation overhead, and maps directly onto Flutter's built-in reactive tree while cleanly isolating domain math inside pure static helpers (`AnalyticsEngine`, `StudyDateUtils`, `StudyValidators`).
+* **ADR-02 — Custom 2D `CustomPainter` charts over charting libraries**: Guarantees exact `#050505` / `#83D65C` styling, `RepaintBoundary` frame isolation, zero resize glitches at `375px` mobile or `2.0x` font scaling, and explicit `Semantics` accessibility nodes.
+* **ADR-03 — `TYPE_ACCESSIBILITY_OVERLAY` over `SYSTEM_ALERT_WINDOW` polling**: Enables instant interception of distracting packages plus `AccessibilityNodeInfo` view-ID scanning for YouTube Shorts and Instagram Reels without background-activity-launch blocks, while retaining `FocusShieldService` (`UsageStatsManager`) as backup.
+* **ADR-04 — Real-Time Procedural DSP Audio (`AudioTrack` / `AudioContext`) over bundled MP3s**: Eliminates megabytes of static media assets from the APK and static web deploy while providing instant offline switching across 5 ambient study soundscapes.
+* **ADR-05 — Dual Parity Edge (`STUDY_KV`) + Origin (`MongoDB` / Atomic JSON)**: Demonstrates both zero-cold-start global edge deployment via `cf CLI` and traditional persistent document-database hosting (`studysprint` DB, 5 collections) behind one identical REST contract.
+
+### 11.3 Requirement-to-Automated-Test Traceability Matrix
+
+| Automated Test Case | Suite File | Requirements Verified |
+| :--- | :--- | :--- |
+| `rejects impossible calendar dates and future dates` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | `MVP-01` (`2026-02-30`, `2026-02-29`, leap `2024-02-29`, `2026-04-31`, future dates) |
+| `rejects blank subjects, negative/zero minutes, and invalid goals` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | `MVP-01`, `MVP-02` (`StudyValidators`) |
+| `last 7 days window includes today and 6 preceding days only` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | `MVP-03` (inclusive `[today - 6d, today]`) |
+| `Riya sample shows 3h studied, 7h short, Science 3-day neglect, and clears on new Science log` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | `MVP-03`, `MVP-04`, `MVP-05` (auto-clearing neglect alert) |
+| `spaced repetition schedules earlier review for lower confidence` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | `MVP-20` (`+1d` vs `+7d` interval ranking) |
+| `updates Class/Board, generates curriculum quiz, scores attempt, and updates Parent & Leaderboard` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | `MVP-25`, `MVP-26`, `MVP-27`, `MVP-28` |
+| `renders all tabs without overflow on 375px mobile including Groups, Coach, Parent` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | Responsive layout across all 7 tabs + Auth landing |
+| `meets WCAG tap target, labeled target, contrast guidelines and 2.0x text scaling` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | WCAG 2.1 AA (`androidTapTargetGuideline`, `labeledTapTargetGuideline`, `textContrastGuideline`) |
+| `opens Login / Sign Up page on launch and updates Class & Board locally` | [`test/widget_test.dart`](studysprint/test/widget_test.dart) | `MVP-27` onboarding flow |
+| `date & session validator rejects impossible and future dates` | [`server/test/api.test.mjs`](studysprint/server/test/api.test.mjs) | Express server-side calendar & bounds parity |
+| `Express REST API persists sessions, validates input, and creates share links` | [`server/test/api.test.mjs`](studysprint/server/test/api.test.mjs) | `/api/health`, `/api/sessions` (`400`/`201`), `/api/workspace`, `/api/coach/ask`, `/api/share`, `/api/pledge/create-order` |
+| `serves /api/health, auth signup/login, session validation, and /auth HTML` | [`cloudflare/test/index.test.ts`](studysprint/cloudflare/test/index.test.ts) | `workerd` edge parity, `PBKDF2` auth, `/auth`, `/login`, `/signup`, `/download` |
+
+### 11.4 Known Constraints &amp; Production Roadmap
+
+* **Current Constraints**: Workspace sync uses **last-write-wins full-snapshot replacement (`PUT /api/workspace`)** rather than record-level CRDT merges; sideloaded Android APKs require one-time user activation of **Restricted Settings** on Android 13+; browser-only blocking requires the unpacked Chrome MV3 extension because web sandboxes prohibit closing native desktop apps.
+* **Next Engineering Milestones**: **(1)** Record-level delta sync with conflict timestamps &amp; optimistic ETag checks; **(2)** Web Push &amp; Firebase Cloud Messaging (FCM) reminders for overdue Spaced Repetition items and parent weekly digests; **(3)** Automated GitHub Actions CI running `flutter analyze`, `flutter test`, `vp test`, `node:test`, and Playwright visual checks; **(4)** Play Store-compliant Usage-Access onboarding flow &amp; Chrome Web Store MV3 publication.
